@@ -1,6 +1,6 @@
 /* ===========================================================================
    Pitch Labs Network — editorial / refined design system
-   Paper background, ink type, deep-teal counsel accent.
+   Paper background, ink type, Pitch Labs purple accent.
    =========================================================================== */
 
 :root {
@@ -12,9 +12,13 @@
   --line: #e0dacd;
   --line-strong: #cfc7b5;
 
-  --teal: #14564a;
-  --teal-deep: #0e3d34;
-  --teal-tint: #e4ede9;
+  /* The accent tokens keep their old "teal" names; the colours are the Pitch
+     Labs purples. --mauve and --tan are the palette's lighter companions. */
+  --teal: #625273;
+  --teal-deep: #4b3f59;
+  --teal-tint: #ece4eb;
+  --mauve: #bca4b9;
+  --tan: #b8a085;
 
   --amber: #9a6a12;
   --amber-tint: #f6ecd6;
@@ -46,10 +50,10 @@ body {
   background-color: var(--paper);
   background-image: radial-gradient(
       circle at 14% 18%,
-      rgba(20, 86, 74, 0.05),
+      rgba(98, 82, 115, 0.06),
       transparent 42%
     ),
-    radial-gradient(circle at 88% 8%, rgba(154, 106, 18, 0.05), transparent 38%);
+    radial-gradient(circle at 88% 8%, rgba(184, 160, 133, 0.08), transparent 38%);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 16px;
@@ -2000,55 +2004,18 @@ body[data-preview] main form select {
 }
 
 /* ===========================================================================
-   Landing page brand theme (Pitch Labs kit). The rest of the app keeps the
-   cream theme. Colours: #18072B purple, #FFF text, #12C2E8 to #C471ED gradient,
-   #DC05F7 accent. Overriding the tokens here restyles buttons and cards too.
+   Landing page brand touches on the cream theme: pill buttons, the larger
+   mark, and a purple-to-mauve ring around advisor faces and the closing card.
    =========================================================================== */
-body:has(.lp) {
-  background-color: #18072b;
-  /* Soft colour glow behind the hero, painted on the body so it can't make the
-     page scroll sideways. */
-  background-image:
-    radial-gradient(ellipse 50% 520px at 80% 0, rgba(196, 113, 237, 0.12), transparent 70%),
-    radial-gradient(ellipse 45% 460px at 10% 0, rgba(18, 194, 232, 0.08), transparent 70%);
-  background-repeat: no-repeat;
-}
 .lp {
-  --paper: #18072b;
-  --paper-raised: #241239;
-  --ink: #ece8f3;
-  --ink-soft: rgba(236, 232, 243, 0.72);
-  --ink-faint: rgba(236, 232, 243, 0.62);
-  --line: rgba(236, 232, 243, 0.1);
-  --line-strong: rgba(236, 232, 243, 0.2);
-  --teal: #6ec9e0;
-  --teal-deep: #5ab4cb;
-  --teal-tint: #241239;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 36px -20px rgba(0, 0, 0, 0.7);
-  --font-display: var(--font-public-sans), "Helvetica Neue", Arial, sans-serif;
-  --font-body: var(--font-public-sans), "Helvetica Neue", Arial, sans-serif;
-  --brand-gradient: linear-gradient(100deg, #6ec9e0, #b48ae0);
-  font-family: var(--font-body);
-  color: var(--ink);
+  --brand-gradient: linear-gradient(100deg, var(--teal), var(--mauve));
   position: relative;
 }
-.lp h1,
-.lp h2,
-.lp h3 {
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
 .lp .mark {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.2rem;
-  letter-spacing: -0.02em;
-  color: var(--ink);
   display: inline-flex;
   align-items: center;
 }
 .lp .mark em {
-  font-style: normal;
   margin-right: 0.28em;
 }
 .lp .brand-mark {
@@ -2061,20 +2028,6 @@ body:has(.lp) {
   line-height: 1.04;
   letter-spacing: -0.03em;
 }
-.lp-num {
-  color: var(--teal);
-}
-.lp-hero h1 em {
-  font-style: normal;
-  background: var(--brand-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.lp-eyebrow {
-  color: var(--teal);
-  letter-spacing: 0.1em;
-}
 .lp-signin {
   color: var(--ink);
   border: 1px solid var(--line-strong);
@@ -2082,45 +2035,24 @@ body:has(.lp) {
   padding: 8px 18px;
 }
 .lp-signin:hover {
-  color: #18072b;
-  background: var(--ink);
-  border-color: var(--ink);
+  color: var(--paper);
+  background: var(--teal);
+  border-color: var(--teal);
 }
 .lp .btn {
   border-radius: 999px;
 }
-.lp .btn-primary {
-  background: var(--brand-gradient);
-  color: #18072b;
-  font-weight: 700;
-}
-.lp .btn-primary:hover {
-  background: var(--brand-gradient);
-  filter: brightness(1.08);
-}
-.lp .btn-ghost {
-  color: var(--ink);
-}
-.lp .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-.lp-steps li,
-.lp-fit {
-  background: rgba(236, 232, 243, 0.04);
-  border-color: var(--line);
-  backdrop-filter: blur(6px);
-}
 .lp-avatar {
   border: 2px solid transparent;
   background:
-    linear-gradient(#18072b, #18072b) padding-box,
+    linear-gradient(var(--paper), var(--paper)) padding-box,
     var(--brand-gradient) border-box;
 }
 .lp-avatar-empty {
   background:
     radial-gradient(circle at 50% 38%, var(--line-strong) 0 17%, transparent 18%),
     radial-gradient(ellipse at 50% 100%, var(--line-strong) 0 38%, transparent 39%),
-    #241239;
+    var(--paper-raised);
 }
 .lp-linkedin:hover,
 .lp-linkedin:focus-visible {
@@ -2128,12 +2060,9 @@ body:has(.lp) {
 }
 .lp-close {
   background:
-    linear-gradient(#241239, #241239) padding-box,
+    linear-gradient(var(--teal-tint), var(--teal-tint)) padding-box,
     var(--brand-gradient) border-box;
   border: 1px solid transparent;
-}
-.lp-close p {
-  color: var(--ink-soft);
 }
 .lp a:not(.btn):not(.lp-signin):not(.lp-linkedin) {
   color: var(--teal);

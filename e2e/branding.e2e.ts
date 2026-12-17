@@ -23,12 +23,15 @@ test("the landing page shows the Pitch Labs mark and the browser tab icon", asyn
   }
 });
 
-test("the landing page uses the Pitch Labs brand theme", async ({ page }) => {
+test("the landing page uses the cream theme with the Pitch Labs purple", async ({ page }) => {
   await page.goto("/");
-  // Deep purple background (#18072B) and soft off-white headline text.
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(24, 7, 43)");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", "rgb(236, 232, 243)");
-  // The primary call to action stays readable and visible.
+  // Cream paper background and dark ink headline, like the rest of the app.
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(244, 241, 234)");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", "rgb(28, 26, 22)");
+  // The main call to action is the brand purple (#625273) with white text.
+  const apply = page.locator(".lp-hero").getByRole("link", { name: "Apply to next cohort" });
+  await expect(apply).toHaveCSS("background-color", "rgb(98, 82, 115)");
+  await expect(apply).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(page.getByRole("button", { name: "Sign in with Slack" }).first()).toBeVisible();
 });
 
@@ -37,6 +40,15 @@ test("the mark appears in the founder and admin headers", async ({ founder, admi
   await expect(founder.page.getByTestId("brand-mark")).toBeVisible();
   await admin.page.goto("/admin");
   await expect(admin.page.getByTestId("brand-mark")).toBeVisible();
+});
+
+test("the signed-in app uses the purple accent, not the old green", async ({ founder }) => {
+  await founder.page.goto("/founder");
+  const accent = await founder.page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--teal").trim()
+  );
+  expect(accent).toBe("#625273");
+  await expect(founder.page.locator("body")).toHaveCSS("background-color", "rgb(244, 241, 234)");
 });
 
 for (const [name, size] of [
