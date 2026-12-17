@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCurrentAdvisor, getCurrentFounder } from "@/lib/session";
 import { signOut } from "../actions";
+import BrandMark from "./BrandMark";
 import { PreviewBanner } from "./PreviewBanner";
 import { RoleSwitcher } from "./RoleSwitcher";
 
@@ -24,6 +25,7 @@ export async function TopBar({
       <header className="topbar">
         <div className="brand">
           <Link href={home} className="mark">
+            <BrandMark />
             <em>Pitch Labs</em> Network
           </Link>
           <nav className="nav">

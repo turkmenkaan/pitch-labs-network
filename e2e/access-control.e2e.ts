@@ -13,6 +13,13 @@ test.describe("signed out", () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("button", { name: "Sign in with Slack" }).first()).toBeVisible();
   });
+
+  test("the landing page lists current advisors only", async ({ page }) => {
+    await page.goto("/");
+    const advisors = page.locator(".lp-advisors");
+    await expect(advisors.getByRole("heading", { name: "Josh Frankel" })).toBeVisible();
+    await expect(advisors.getByRole("heading", { name: "Larry Cynkin" })).toHaveCount(0);
+  });
 });
 
 test.describe("founder", () => {

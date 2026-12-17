@@ -6,6 +6,7 @@ import {
   DEFAULT_CALLS_PER_ADVISOR,
   DEFAULT_MONTHLY_HOURS,
 } from "@/lib/guardrails";
+import BrandMark from "./components/BrandMark";
 import { SlackSignInButton } from "./login/SlackSignInButton";
 
 export const dynamic = "force-dynamic";
@@ -52,12 +53,6 @@ const ADVISORS: { name: string; line?: string; photo?: string; linkedin?: string
     line: "Five-time founder and co-founder of The Forge.",
     photo: "/advisors/christian-carello.jpg",
     linkedin: "https://www.linkedin.com/in/christianjcarello/",
-  },
-  {
-    name: "Larry Cynkin",
-    line: "Consulting CTO. President of the DC CTO Club.",
-    photo: "/advisors/larry-cynkin.jpg",
-    linkedin: "https://www.linkedin.com/in/larrycynkin/",
   },
   {
     name: "Cory Lebson",
@@ -140,6 +135,7 @@ export default async function LandingPage() {
     <div className="lp">
       <header className="lp-bar">
         <span className="mark">
+          <BrandMark />
           <em>Pitch Labs</em> Network
         </span>
         <a className="lp-signin" href="/login">

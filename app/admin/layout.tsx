@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getCurrentAdmin } from "@/lib/session";
 import { signOut } from "../actions";
+import BrandMark from "../components/BrandMark";
 import { RoleSwitcher } from "../components/RoleSwitcher";
 import { AdminNav } from "./_components/AdminNav";
 
@@ -29,6 +30,7 @@ export default async function AdminLayout({
         <div className="adm-bar-inner">
           <div className="adm-brand">
             <span className="adm-mark">
+              <BrandMark />
               <em>Pitch Labs</em> Network
             </span>
             <span className="adm-stamp">Admin</span>

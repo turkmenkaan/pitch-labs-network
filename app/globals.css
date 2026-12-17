@@ -1991,3 +1991,159 @@ body[data-preview] main form select {
   display: block;
   margin-bottom: 8px;
 }
+
+/* --- Brand mark (microphone badge beside the wordmark) -------------------- */
+.brand-mark {
+  display: inline-block;
+  vertical-align: -0.28em;
+  margin-right: 10px;
+  border-radius: 8px;
+}
+
+/* ===========================================================================
+   Landing page brand theme (Pitch Labs kit). The rest of the app keeps the
+   cream theme. Colours: #18072B purple, #FFF text, #12C2E8 to #C471ED gradient,
+   #DC05F7 accent. Overriding the tokens here restyles buttons and cards too.
+   =========================================================================== */
+body:has(.lp) {
+  background-color: #18072b;
+  background-image: none;
+}
+.lp {
+  --paper: #18072b;
+  --paper-raised: #241239;
+  --ink: #ece8f3;
+  --ink-soft: rgba(236, 232, 243, 0.72);
+  --ink-faint: rgba(236, 232, 243, 0.5);
+  --line: rgba(236, 232, 243, 0.1);
+  --line-strong: rgba(236, 232, 243, 0.2);
+  --teal: #6ec9e0;
+  --teal-deep: #5ab4cb;
+  --teal-tint: #241239;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 36px -20px rgba(0, 0, 0, 0.7);
+  --font-display: var(--font-public-sans), "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-public-sans), "Helvetica Neue", Arial, sans-serif;
+  --brand-gradient: linear-gradient(100deg, #6ec9e0, #b48ae0);
+  font-family: var(--font-body);
+  color: var(--ink);
+  position: relative;
+}
+.lp::before {
+  /* Soft colour glow behind the hero. */
+  content: "";
+  position: absolute;
+  inset: -40px -50vw auto;
+  height: 620px;
+  background:
+    radial-gradient(ellipse 50% 60% at 78% 20%, rgba(196, 113, 237, 0.12), transparent 70%),
+    radial-gradient(ellipse 45% 55% at 12% 10%, rgba(18, 194, 232, 0.08), transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+.lp h1,
+.lp h2,
+.lp h3 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.lp .mark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+}
+.lp .mark em {
+  font-style: normal;
+  margin-right: 0.28em;
+}
+.lp .brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  vertical-align: middle;
+}
+.lp-hero h1 {
+  font-size: clamp(2.6rem, 6.4vw, 4.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+.lp-num {
+  color: var(--teal);
+}
+.lp-hero h1 em {
+  font-style: normal;
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lp-eyebrow {
+  color: var(--teal);
+  letter-spacing: 0.1em;
+}
+.lp-signin {
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 8px 18px;
+}
+.lp-signin:hover {
+  color: #18072b;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.lp .btn {
+  border-radius: 999px;
+}
+.lp .btn-primary {
+  background: var(--brand-gradient);
+  color: #18072b;
+  font-weight: 700;
+}
+.lp .btn-primary:hover {
+  background: var(--brand-gradient);
+  filter: brightness(1.08);
+}
+.lp .btn-ghost {
+  color: var(--ink);
+}
+.lp .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.lp-steps li,
+.lp-fit {
+  background: rgba(236, 232, 243, 0.04);
+  border-color: var(--line);
+  backdrop-filter: blur(6px);
+}
+.lp-avatar {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#18072b, #18072b) padding-box,
+    var(--brand-gradient) border-box;
+}
+.lp-avatar-empty {
+  background:
+    radial-gradient(circle at 50% 38%, var(--line-strong) 0 17%, transparent 18%),
+    radial-gradient(ellipse at 50% 100%, var(--line-strong) 0 38%, transparent 39%),
+    #241239;
+}
+.lp-linkedin:hover,
+.lp-linkedin:focus-visible {
+  color: var(--teal);
+}
+.lp-close {
+  background:
+    linear-gradient(#241239, #241239) padding-box,
+    var(--brand-gradient) border-box;
+  border: 1px solid transparent;
+}
+.lp-close p {
+  color: var(--ink-soft);
+}
+.lp a:not(.btn):not(.lp-signin):not(.lp-linkedin) {
+  color: var(--teal);
+}
