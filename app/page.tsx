@@ -16,9 +16,8 @@ export const metadata: Metadata = {
     "A year-long advisory cohort where early-stage founders get a team of experienced startup advisors in their corner.",
 };
 
-const REQUEST_ACCESS_HREF =
-  "mailto:info@pitchlabs.net?subject=" +
-  encodeURIComponent("Request information about Pitch Labs Network");
+const APPLY_HREF =
+  "https://docs.google.com/forms/d/e/1FAIpQLSfnECwCoU9kdNpkakau5HYAiQjKvEAwBnxYkeh9u4eu9dtVjw/viewform?usp=header";
 
 const ADVISOR_HREF =
   "mailto:info@pitchlabs.net?subject=" +
@@ -162,7 +161,7 @@ export default async function LandingPage() {
           </p>
           <div className="lp-cta">
             <SlackSignInButton />
-            <a className="btn btn-ghost" href={REQUEST_ACCESS_HREF}>
+            <a className="btn btn-ghost" href={APPLY_HREF}>
               Apply to next cohort
             </a>
           </div>
@@ -238,7 +237,7 @@ export default async function LandingPage() {
             consultancy call. Request information and we&apos;ll send the
             details.
           </p>
-          <a className="btn btn-ghost" href={REQUEST_ACCESS_HREF}>
+          <a className="btn btn-ghost" href={APPLY_HREF}>
             Request information
           </a>
         </section>
@@ -274,7 +273,7 @@ export default async function LandingPage() {
           <p>Already a member? Sign in with Slack.</p>
           <div className="lp-cta">
             <SlackSignInButton />
-            <a className="btn btn-ghost" href={REQUEST_ACCESS_HREF}>
+            <a className="btn btn-ghost" href={APPLY_HREF}>
               Apply to next cohort
             </a>
           </div>

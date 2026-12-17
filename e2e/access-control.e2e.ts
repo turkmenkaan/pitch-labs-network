@@ -13,6 +13,18 @@ test.describe("signed out", () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("button", { name: "Sign in with Slack" }).first()).toBeVisible();
   });
+
+  test("every \"Apply to next cohort\" button opens the application form", async ({ page }) => {
+    await page.goto("/");
+    const buttons = page.getByRole("link", { name: "Apply to next cohort" });
+    await expect(buttons).toHaveCount(2);
+    for (const button of await buttons.all()) {
+      await expect(button).toHaveAttribute(
+        "href",
+        "https://docs.google.com/forms/d/e/1FAIpQLSfnECwCoU9kdNpkakau5HYAiQjKvEAwBnxYkeh9u4eu9dtVjw/viewform?usp=header"
+      );
+    }
+  });
 });
 
 test.describe("founder", () => {
