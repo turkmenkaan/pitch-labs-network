@@ -32,6 +32,14 @@ const dmMono = DM_Mono({
 export const metadata: Metadata = {
   title: "Pitch Labs Network",
   description: "A members-only network connecting founders with experienced advisors.",
+  // Transparent microphone; the tint follows the browser theme so it shows on
+  // both light and dark tab strips.
+  icons: {
+    icon: [
+      { url: "/brand/mark-for-light-bg.png", type: "image/png", media: "(prefers-color-scheme: light)" },
+      { url: "/brand/mark-for-dark-bg.png", type: "image/png", media: "(prefers-color-scheme: dark)" },
+    ],
+  },
 };
 
 export default function RootLayout({

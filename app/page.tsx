@@ -134,7 +134,7 @@ export default async function LandingPage() {
     <div className="lp">
       <header className="lp-bar">
         <span className="mark">
-          <BrandMark />
+          <BrandMark onDark />
           <em>Pitch Labs</em> Network
         </span>
         <a className="lp-signin" href="/login">

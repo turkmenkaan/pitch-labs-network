@@ -9,9 +9,18 @@ test("the landing page shows the Pitch Labs mark and the browser tab icon", asyn
     .poll(() => mark.evaluate((el: HTMLImageElement) => el.naturalWidth))
     .toBeGreaterThan(0);
 
-  const icon = await page.locator('link[rel="icon"]').first().getAttribute("href");
-  expect(icon).toMatch(/\/icon\.png/);
-  expect((await page.request.get(icon!)).status()).toBe(200);
+  // A tab icon for light and for dark browser themes, both real files.
+  const icons = await page.locator('link[rel="icon"]').evaluateAll((els) =>
+    els.map((el) => ({ href: el.getAttribute("href")!, media: el.getAttribute("media") }))
+  );
+  expect(icons.map((i) => i.media).sort()).toEqual([
+    "(prefers-color-scheme: dark)",
+    "(prefers-color-scheme: light)",
+  ]);
+  for (const { href } of icons) {
+    expect(href).toContain("/brand/mark-for-");
+    expect((await page.request.get(href)).status()).toBe(200);
+  }
 });
 
 test("the landing page uses the Pitch Labs brand theme", async ({ page }) => {

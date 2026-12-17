@@ -1996,8 +1996,7 @@ body[data-preview] main form select {
 .brand-mark {
   display: inline-block;
   vertical-align: -0.28em;
-  margin-right: 10px;
-  border-radius: 8px;
+  margin-right: 8px;
 }
 
 /* ===========================================================================
@@ -2060,9 +2059,8 @@ body:has(.lp) {
   margin-right: 0.28em;
 }
 .lp .brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
   vertical-align: middle;
 }
 .lp-hero h1 {
