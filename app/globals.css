@@ -12,14 +12,14 @@
   --line: #e0dacd;
   --line-strong: #cfc7b5;
 
-  /* The accent tokens keep their old "teal" names; the colours come from the
-     Pitch Labs microphone mark, a raspberry-to-plum gradient. --mic-light and
-     --mic-dark are its two ends; --tan is from the brand palette. */
-  --teal: #a8006c;
-  --teal-deep: #84005a;
-  --teal-tint: #f6e4ee;
-  --mic-light: #c00060;
-  --mic-dark: #780078;
+  /* The accent tokens keep their old "teal" names. The colour is halfway
+     between the Pitch Labs palette purple (#625273) and the raspberry of the
+     microphone mark (#A8006C); the ring gradient runs from one to the other. */
+  --teal: #852970;
+  --teal-deep: #6a2059;
+  --teal-tint: #f3e6ef;
+  --mic: #a8006c;
+  --purple: #625273;
   --tan: #b8a085;
 
   --amber: #9a6a12;
@@ -52,7 +52,7 @@ body {
   background-color: var(--paper);
   background-image: radial-gradient(
       circle at 14% 18%,
-      rgba(168, 0, 108, 0.05),
+      rgba(133, 41, 112, 0.05),
       transparent 42%
     ),
     radial-gradient(circle at 88% 8%, rgba(184, 160, 133, 0.08), transparent 38%);
@@ -2007,10 +2007,10 @@ body[data-preview] main form select {
 
 /* ===========================================================================
    Landing page brand touches on the cream theme: pill buttons, the larger
-   mark, and a microphone-gradient ring around advisor faces and the closing card.
+   mark, and a raspberry-to-purple ring around advisor faces and the closing card.
    =========================================================================== */
 .lp {
-  --brand-gradient: linear-gradient(100deg, var(--mic-light), var(--mic-dark));
+  --brand-gradient: linear-gradient(100deg, var(--mic), var(--purple));
   position: relative;
 }
 .lp .mark {
