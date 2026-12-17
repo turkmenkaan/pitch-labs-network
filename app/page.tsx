@@ -53,12 +53,6 @@ const ADVISORS: { name: string; line?: string; photo?: string; linkedin?: string
     linkedin: "https://www.linkedin.com/in/christianjcarello/",
   },
   {
-    name: "Larry Cynkin",
-    line: "Consulting CTO. President of the DC CTO Club.",
-    photo: "/advisors/larry-cynkin.jpg",
-    linkedin: "https://www.linkedin.com/in/larrycynkin/",
-  },
-  {
     name: "Cory Lebson",
     line: "UX research consultant. Past president of UXPA International.",
     photo: "/advisors/cory-lebson.jpg",
