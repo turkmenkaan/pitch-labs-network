@@ -97,6 +97,9 @@ const ADVISORS: { name: string; line?: string; photo?: string; linkedin?: string
   },
 ];
 
+// The hero shows the advisors' faces; the roster below names them.
+const FACES = ADVISORS.filter((a) => a.photo).slice(0, 9);
+
 const FITS = [
   {
     who: "Founders",
@@ -144,6 +147,7 @@ export default async function LandingPage() {
 
       <main>
         <section className="lp-hero">
+          <div className="lp-hero-copy">
           <p className="lp-eyebrow">Advisory network for early-stage founders in the DMV</p>
           <h1>
             A team of <em>experienced advisors</em> in your corner.
@@ -156,16 +160,29 @@ export default async function LandingPage() {
             fits what you&apos;re working on, and meet them one on one.
           </p>
           <div className="lp-cta">
-            <SlackSignInButton />
-            <a className="btn btn-ghost" href={APPLY_HREF}>
+            <a className="btn btn-primary" href={APPLY_HREF}>
               Apply to next cohort
             </a>
+            <span className="lp-member">
+              Already a member? <SlackSignInButton variant="link" />
+            </span>
           </div>
-          <p className="lp-note">
-            Already a member? Sign in with Slack. Joining as a founder? Fill
-            out the application and we&apos;ll reach out to make sure
-            it&apos;s a good fit.
-          </p>
+          </div>
+          <ul className="lp-faces" aria-label="Some of our advisors">
+            {FACES.map((a) => (
+              <li key={a.name}>
+                <Image
+                  className="lp-avatar"
+                  src={a.photo!}
+                  alt=""
+                  width={160}
+                  height={160}
+                  sizes="(max-width: 760px) 28vw, 130px"
+                  priority
+                />
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="lp-section" aria-labelledby="how">
@@ -266,12 +283,13 @@ export default async function LandingPage() {
             <a href={ADVISOR_HREF}>get in touch</a>{" "}
             and we&apos;ll tell you how it works.
           </p>
-          <p>Already a member? Sign in with Slack.</p>
           <div className="lp-cta">
-            <SlackSignInButton />
-            <a className="btn btn-ghost" href={APPLY_HREF}>
+            <a className="btn btn-primary" href={APPLY_HREF}>
               Apply to next cohort
             </a>
+            <span className="lp-member">
+              Already a member? <SlackSignInButton variant="link" />
+            </span>
           </div>
         </section>
       </main>

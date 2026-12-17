@@ -2006,14 +2006,19 @@ body[data-preview] main form select {
    =========================================================================== */
 body:has(.lp) {
   background-color: #18072b;
-  background-image: none;
+  /* Soft colour glow behind the hero, painted on the body so it can't make the
+     page scroll sideways. */
+  background-image:
+    radial-gradient(ellipse 50% 520px at 80% 0, rgba(196, 113, 237, 0.12), transparent 70%),
+    radial-gradient(ellipse 45% 460px at 10% 0, rgba(18, 194, 232, 0.08), transparent 70%);
+  background-repeat: no-repeat;
 }
 .lp {
   --paper: #18072b;
   --paper-raised: #241239;
   --ink: #ece8f3;
   --ink-soft: rgba(236, 232, 243, 0.72);
-  --ink-faint: rgba(236, 232, 243, 0.5);
+  --ink-faint: rgba(236, 232, 243, 0.62);
   --line: rgba(236, 232, 243, 0.1);
   --line-strong: rgba(236, 232, 243, 0.2);
   --teal: #6ec9e0;
@@ -2026,18 +2031,6 @@ body:has(.lp) {
   font-family: var(--font-body);
   color: var(--ink);
   position: relative;
-}
-.lp::before {
-  /* Soft colour glow behind the hero. */
-  content: "";
-  position: absolute;
-  inset: -40px -50vw auto;
-  height: 620px;
-  background:
-    radial-gradient(ellipse 50% 60% at 78% 20%, rgba(196, 113, 237, 0.12), transparent 70%),
-    radial-gradient(ellipse 45% 55% at 12% 10%, rgba(18, 194, 232, 0.08), transparent 70%);
-  pointer-events: none;
-  z-index: -1;
 }
 .lp h1,
 .lp h2,
@@ -2144,4 +2137,96 @@ body:has(.lp) {
 }
 .lp a:not(.btn):not(.lp-signin):not(.lp-linkedin) {
   color: var(--teal);
+}
+
+/* --- Landing: hero layout, calls to action, access ----------------------- */
+.lp-hero {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+}
+.lp-hero-copy {
+  max-width: 640px;
+}
+.lp-faces {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 20px;
+  max-width: 380px;
+  width: 100%;
+  justify-self: end;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.lp-faces .lp-avatar {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+}
+.lp-faces li:nth-child(3n + 2) {
+  transform: translateY(22px);
+}
+.lp-cta {
+  gap: 8px 20px;
+}
+.lp .btn,
+.lp-signin {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.lp-signin {
+  min-height: 44px;
+}
+.lp-member {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+.lp-textlink {
+  background: none;
+  border: 0;
+  padding: 12px 4px;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.lp-textlink:hover {
+  color: var(--ink);
+}
+.lp-textlink:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.lp :focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.lp-linkedin {
+  padding: 13px;
+  margin: -3px 0 -13px;
+}
+.lp-foot a {
+  display: inline-block;
+  padding: 12px 0;
+  margin: -12px 0;
+}
+@media (max-width: 760px) {
+  .lp-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .lp-faces {
+    justify-self: start;
+    max-width: 300px;
+  }
 }

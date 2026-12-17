@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
-export function SlackSignInButton() {
+export function SlackSignInButton({ variant = "primary" }: { variant?: "primary" | "link" }) {
   const [loading, setLoading] = useState(false);
 
   async function signIn() {
@@ -18,7 +18,11 @@ export function SlackSignInButton() {
   }
 
   return (
-    <button className="btn btn-primary" onClick={signIn} disabled={loading}>
+    <button
+      className={variant === "link" ? "lp-textlink" : "btn btn-primary"}
+      onClick={signIn}
+      disabled={loading}
+    >
       {loading ? "Redirecting…" : "Sign in with Slack"}
     </button>
   );

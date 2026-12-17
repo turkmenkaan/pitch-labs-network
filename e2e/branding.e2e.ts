@@ -38,3 +38,63 @@ test("the mark appears in the founder and admin headers", async ({ founder, admi
   await admin.page.goto("/admin");
   await expect(admin.page.getByTestId("brand-mark")).toBeVisible();
 });
+
+for (const [name, size] of [
+  ["desktop", { width: 1280, height: 900 }],
+  ["phone", { width: 390, height: 800 }],
+] as const) {
+  test(`the landing page never scrolls sideways on a ${name}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto("/");
+    await page.waitForLoadState("load");
+    const { scroll, client } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(scroll).toBeLessThanOrEqual(client);
+  });
+}
+
+test("Apply is the main call to action and sign-in is a quiet link", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  const hero = page.locator(".lp-hero");
+  const apply = hero.getByRole("link", { name: "Apply to next cohort" });
+  await expect(apply).toHaveClass(/btn-primary/);
+  // Visible without scrolling on a phone, and tall enough to tap.
+  const box = (await apply.boundingBox())!;
+  expect(box.y + box.height).toBeLessThan(800);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  // Members still have a way in, as a text link rather than a second button.
+  const signIn = hero.getByRole("button", { name: "Sign in with Slack" });
+  await expect(signIn).toBeVisible();
+  await expect(signIn).not.toHaveClass(/btn/);
+});
+
+test("advisor faces sit in the hero and the roster still names everyone", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".lp-faces img")).toHaveCount(9);
+  await expect(page.locator(".lp-faces")).toBeInViewport();
+  await expect(page.locator(".lp-advisors li")).toHaveCount(9);
+});
+
+test("landing links are easy to hit and show a focus ring", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  const links = page.locator(".lp-linkedin");
+  await expect(links.first()).toBeAttached();
+  for (const link of await links.all()) {
+    const box = (await link.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  const outline = await page.evaluate(() => {
+    const el = document.activeElement!;
+    const s = getComputedStyle(el);
+    return { width: s.outlineWidth, style: s.outlineStyle };
+  });
+  expect(outline.style).toBe("solid");
+  expect(outline.width).toBe("2px");
+});
