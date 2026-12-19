@@ -110,3 +110,47 @@ test("landing links are easy to hit and show a focus ring", async ({ page }) => 
   expect(outline.style).toBe("solid");
   expect(outline.width).toBe("2px");
 });
+
+// On a phone the header must stay tidy: the wordmark on one line with the mic
+// centred beside it, nothing pushing the page sideways, buttons on one line,
+// and the brand lined up with the page content below it.
+for (const width of [390, 320]) {
+  test(`app headers sit evenly on a ${width}px phone`, async ({ founder, advisor, admin }) => {
+    const cases = [
+      { page: founder.page, url: "/founder", mark: ".topbar .mark", signOut: ".topbar button" },
+      { page: advisor.page, url: "/advisor", mark: ".topbar .mark", signOut: ".topbar button" },
+      { page: admin.page, url: "/admin", mark: ".adm-mark", signOut: ".adm-signout" },
+    ];
+    for (const { page, url, mark, signOut } of cases) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(url);
+      await page.waitForLoadState("load");
+
+      const { scroll, client } = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+      }));
+      expect(scroll, `${url} scrolls sideways`).toBeLessThanOrEqual(client);
+
+      const wordmark = page.locator(mark);
+      const markBox = (await wordmark.boundingBox())!;
+      const micBox = (await wordmark.getByTestId("brand-mark").boundingBox())!;
+      const textBox = (await wordmark.locator("em").boundingBox())!;
+      // One line: no taller than the 34px mic plus a little.
+      expect(markBox.height, `${url} wordmark wraps`).toBeLessThanOrEqual(44);
+      expect(markBox.x + markBox.width).toBeLessThanOrEqual(width);
+      // Mic centred on the text, within a couple of pixels.
+      const centre = (b: { y: number; height: number }) => b.y + b.height / 2;
+      expect(Math.abs(centre(micBox) - centre(textBox))).toBeLessThanOrEqual(3);
+
+      // Sign out stays one line and on screen.
+      const out = (await page.locator(signOut).boundingBox())!;
+      expect(out.height).toBeLessThanOrEqual(44);
+      expect(out.x + out.width).toBeLessThanOrEqual(width);
+
+      // The brand lines up with the page heading.
+      const h1 = (await page.getByRole("heading", { level: 1 }).first().boundingBox())!;
+      expect(Math.abs(markBox.x - h1.x), `${url} brand and heading misaligned`).toBeLessThanOrEqual(2);
+    }
+  });
+}

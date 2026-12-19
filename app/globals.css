@@ -108,8 +108,19 @@ button {
 
 .brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
+}
+/* The mark and wordmark stay on one line, with the mic centred on the text. */
+.brand .mark,
+.adm-mark {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.brand .mark em,
+.adm-mark em {
+  margin-right: 0.28em;
 }
 .brand .mark {
   font-family: var(--font-display);
@@ -687,6 +698,7 @@ button.star:hover {
   border-left: 1px solid var(--line-strong);
 }
 .nav-link {
+  white-space: nowrap;
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -898,9 +910,49 @@ button.star:hover {
     border-right: none;
     border-bottom: 1px solid var(--line);
   }
+  /* Phones: brand, then the nav, then who is signed in, each on its own row,
+     with the same side padding as the page below. */
+  .shell {
+    padding: 0 20px 80px;
+  }
   .topbar {
     flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 20px 20px 0;
+  }
+  .brand {
+    flex-direction: column;
     align-items: flex-start;
+    gap: 10px;
+  }
+  .nav {
+    align-self: stretch;
+    margin: 0 -20px;
+    padding: 0 20px;
+    border-left: 0;
+    gap: 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-link {
+    padding: 8px 0 10px;
+  }
+  .session {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 12px 0 14px;
+    border-top: 1px solid var(--line);
+  }
+  .session-who {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .session .btn {
+    white-space: nowrap;
   }
 }
 
@@ -1546,6 +1598,17 @@ button.star:hover {
 @media (max-width: 860px) {
   .adm-bar-inner {
     grid-template-columns: 1fr;
+    padding: 20px 20px 0;
+  }
+  .adm-brand {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  /* Tabs scroll edge to edge; the first label lines up with the brand. */
+  .adm-nav {
+    margin: 10px -20px 0;
+    padding: 0 4px;
+    scrollbar-width: none;
   }
   .adm-session {
     grid-row: auto;
@@ -2001,6 +2064,7 @@ body[data-preview] main form select {
 /* --- Brand mark (microphone badge beside the wordmark) -------------------- */
 .brand-mark {
   display: inline-block;
+  flex-shrink: 0;
   vertical-align: -0.28em;
   margin-right: 8px;
 }
