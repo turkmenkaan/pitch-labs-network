@@ -60,6 +60,7 @@ export function EditMemberForm({
   email,
   monthlyHoursLimit,
   advisorCallLimit,
+  neetoCalPage,
   alsoRoles = [],
 }: {
   type: "advisor" | "founder";
@@ -68,6 +69,9 @@ export function EditMemberForm({
   email: string;
   monthlyHoursLimit?: number | null;
   advisorCallLimit?: number | null;
+  /** Advisors only: their NeetoCal booking page link (null: none). Leave
+   *  undefined when NeetoCal isn't set up, to hide the field. */
+  neetoCalPage?: string | null;
   /** Other roles held under this same email; they follow an email change. */
   alsoRoles?: string[];
 }) {
@@ -93,6 +97,17 @@ export function EditMemberForm({
           {alsoRoles.length === 1 ? "that role" : "those roles"} too, and an admin who
           changes their own email will be signed out.
         </p>
+      )}
+      {type === "advisor" && neetoCalPage !== undefined && (
+        <label className="adm-field">
+          <span>NeetoCal booking page</span>
+          <input
+            name="neetoCalPage"
+            type="url"
+            defaultValue={neetoCalPage ?? ""}
+            placeholder="https://….neetocal.com/…"
+          />
+        </label>
       )}
       {type === "founder" && (
         <>

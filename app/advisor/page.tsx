@@ -13,6 +13,7 @@ import { TopBar } from "../components/TopBar";
 import { AvailabilityForm } from "../components/AvailabilityForm";
 import { RequestCard, type PendingRequest } from "../components/RequestCard";
 import { openProposal } from "@/lib/slots";
+import { adminBookingUrl, bookingPageLink, neetoWorkspace } from "@/lib/neetocal";
 import { MeetingCard, type MeetingView } from "../components/MeetingCard";
 
 export const dynamic = "force-dynamic";
@@ -64,6 +65,8 @@ export default async function AdvisorDashboard() {
     founderCompany: r.founder.company,
   });
 
+  const workspace = neetoWorkspace();
+
   const toMeeting = (r: (typeof requests)[number]): MeetingView => {
     const proposal = openProposal(r.slots);
     const stage = getMeetingStage({ ...r, proposedBy: proposal?.by ?? null })!;
@@ -88,6 +91,14 @@ export default async function AdvisorDashboard() {
         setBy: r.meetingUrlSetBy === "advisor" || r.meetingUrlSetBy === "founder" ? r.meetingUrlSetBy : null,
         canEdit: canEditMeetingLink(r, "advisor"),
       },
+      neeto: {
+        founderCanBook:
+          !!workspace && !!current.neetoCalSlug && !r.neetoBookingSid && !r.scheduledAt,
+        pageUrl:
+          workspace && current.neetoCalSlug ? bookingPageLink(workspace, current.neetoCalSlug) : null,
+        manageUrl:
+          workspace && r.neetoBookingSid ? adminBookingUrl(workspace, r.neetoBookingSid) : null,
+      },
       proposal: proposal && {
         by: proposal.by,
         slots: proposal.slots.map((x) => ({
@@ -98,9 +109,13 @@ export default async function AdvisorDashboard() {
     };
   };
 
-  const meetings = accepted
-    .map(toMeeting)
-    .sort((a, b) => STAGE_ORDER[a.stage] - STAGE_ORDER[b.stage]);
+  // Waiting for the founder to book on the advisor's NeetoCal page: nothing
+  // for the advisor to do, like a proposal waiting on the founder.
+  const waitingOnBooking = (m: MeetingView) =>
+    m.stage === "NEEDS_SCHEDULE" && m.neeto.founderCanBook;
+  const order = (m: MeetingView) =>
+    waitingOnBooking(m) ? STAGE_ORDER.TIME_PROPOSED : STAGE_ORDER[m.stage];
+  const meetings = accepted.map(toMeeting).sort((a, b) => order(a) - order(b));
 
   const pct =
     availability.totalHours > 0
@@ -205,10 +220,11 @@ export default async function AdvisorDashboard() {
               <h2>Your meetings</h2>
               <span className="count">
                 {
-                  meetings.filter((m) =>
-                    ["NEEDS_SCHEDULE", "PICK_A_TIME", "AWAITING_OUTCOME", "NEEDS_FEEDBACK"].includes(
-                      m.stage
-                    )
+                  meetings.filter(
+                    (m) =>
+                      ["NEEDS_SCHEDULE", "PICK_A_TIME", "AWAITING_OUTCOME", "NEEDS_FEEDBACK"].includes(
+                        m.stage
+                      ) && !waitingOnBooking(m)
                   ).length
                 }{" "}
                 need action

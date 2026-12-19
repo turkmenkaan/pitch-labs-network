@@ -10,6 +10,7 @@ import {
 import { CancelMeeting } from "./CancelMeeting";
 import { TimeNegotiation, type ProposalView } from "./TimeNegotiation";
 import { MeetingLink, type LinkView } from "./MeetingLink";
+import { NeetoCalBooking } from "./NeetoCalBooking";
 import { FOUNDER_STAGE_LABELS, type FounderStage } from "@/lib/meeting";
 
 export type FounderMeetingView = {
@@ -29,6 +30,12 @@ export type FounderMeetingView = {
   cancelReason: string | null;
   proposal: ProposalView;
   link: LinkView;
+  neeto: {
+    // The advisor's booking page, prefilled, while the meeting still needs a time.
+    bookingUrl: string | null;
+    // The founder's own NeetoCal page for a booking already made.
+    manageUrl: string | null;
+  };
 };
 
 const STAGE_PILL: Record<FounderStage, string> = {
@@ -157,15 +164,40 @@ export function FounderMeetingCard({ meeting: m }: { meeting: FounderMeetingView
         m.stage === "PICK_A_TIME") && (
         <div className="stage-form">
           <p className="stage-prompt">
-            Accepted. Agree a time with {m.advisorName} here.
+            {m.neeto.bookingUrl && !m.proposal
+              ? <>Accepted. Book a time on {m.advisorName}&apos;s calendar.</>
+              : <>Accepted. Agree a time with {m.advisorName} here.</>}
             {m.decisionNote && <> They said: “{m.decisionNote}”</>}
           </p>
-          <TimeNegotiation
-            requestId={m.id}
-            side="founder"
-            otherName={m.advisorName}
-            proposal={m.proposal}
-          />
+          {m.neeto.bookingUrl && !m.proposal ? (
+            <>
+              <NeetoCalBooking url={m.neeto.bookingUrl} advisorName={m.advisorName} />
+              <details className="reschedule">
+                <summary>None of these times work? Propose your own</summary>
+                <TimeNegotiation
+                  requestId={m.id}
+                  side="founder"
+                  otherName={m.advisorName}
+                  proposal={null}
+                />
+              </details>
+            </>
+          ) : (
+            <>
+              <TimeNegotiation
+                requestId={m.id}
+                side="founder"
+                otherName={m.advisorName}
+                proposal={m.proposal}
+              />
+              {m.neeto.bookingUrl && (
+                <details className="reschedule">
+                  <summary>Or book on {m.advisorName}&apos;s calendar</summary>
+                  <NeetoCalBooking url={m.neeto.bookingUrl} advisorName={m.advisorName} />
+                </details>
+              )}
+            </>
+          )}
           <details className="reschedule">
             <summary>Already met?</summary>
             <AnswerForm m={m} compact />
@@ -179,7 +211,14 @@ export function FounderMeetingCard({ meeting: m }: { meeting: FounderMeetingView
             Confirmed for <b>{m.scheduledAtLabel}</b>. We&apos;ll ask how it went
             once that time has passed.
           </p>
-          {m.canCancel &&
+          {m.canCancel && m.neeto.manageUrl ? (
+            <p className="stage-prompt muted">
+              Booked through NeetoCal.{" "}
+              <a href={m.neeto.manageUrl} target="_blank" rel="noopener noreferrer">
+                Reschedule on NeetoCal
+              </a>
+            </p>
+          ) : m.canCancel &&
             (m.proposal ? (
               <TimeNegotiation
                 requestId={m.id}

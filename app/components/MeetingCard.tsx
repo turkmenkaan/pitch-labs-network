@@ -30,6 +30,14 @@ export type MeetingView = {
   canCancel: boolean;
   proposal: ProposalView;
   link: LinkView;
+  neeto: {
+    // The founder can book on this advisor's NeetoCal page.
+    founderCanBook: boolean;
+    // That page, for the advisor to check what founders see.
+    pageUrl: string | null;
+    // The advisor's NeetoCal page for a booking already made.
+    manageUrl: string | null;
+  };
 };
 
 const STAGE_PILL: Record<MeetingStage, string> = {
@@ -43,6 +51,11 @@ const STAGE_PILL: Record<MeetingStage, string> = {
   DID_NOT_MEET: "pill-rejected",
 };
 
+// The founder already has the advisor's NeetoCal page on their meeting card,
+// so the advisor's own time forms are only a fallback.
+const waitingOnBooking = (m: MeetingView) =>
+  m.neeto.founderCanBook && m.stage === "NEEDS_SCHEDULE" && !m.proposal;
+
 function Header({ m }: { m: MeetingView }) {
   return (
     <div className="req-top">
@@ -55,7 +68,7 @@ function Header({ m }: { m: MeetingView }) {
         </p>
       </div>
       <span className={`pill ${STAGE_PILL[m.stage]}`}>
-        {STAGE_LABELS[m.stage]}
+        {waitingOnBooking(m) ? "Waiting on founder" : STAGE_LABELS[m.stage]}
       </span>
     </div>
   );
@@ -93,6 +106,37 @@ function ScheduleForm({ m }: { m: MeetingView }) {
 // Agreeing a time: propose or pick through the app, or enter a time that was
 // settled elsewhere.
 function Scheduling({ m }: { m: MeetingView }) {
+  if (waitingOnBooking(m)) {
+    return (
+      <div className="stage-form">
+        <p className="stage-prompt">
+          {m.founderName} has your NeetoCal booking link and books a time on
+          your calendar there. The time and call link show up here once they do.
+          {m.neeto.pageUrl && (
+            <>
+              {" "}
+              <a href={m.neeto.pageUrl} target="_blank" rel="noopener noreferrer">
+                See your booking page
+              </a>
+            </>
+          )}
+        </p>
+        <details className="reschedule">
+          <summary>Propose times instead</summary>
+          <TimeNegotiation
+            requestId={m.id}
+            side="advisor"
+            otherName={m.founderName}
+            proposal={m.proposal}
+          />
+          <details className="reschedule">
+            <summary>Already agreed a time?</summary>
+            <ScheduleForm m={m} />
+          </details>
+        </details>
+      </div>
+    );
+  }
   return (
     <>
       <TimeNegotiation
@@ -117,8 +161,16 @@ function UpcomingActions({ m }: { m: MeetingView }) {
     setOpen(open === which ? null : which);
   return (
     <>
+      {m.neeto.manageUrl && (
+        <p className="stage-prompt muted">
+          Booked through NeetoCal.{" "}
+          <a href={m.neeto.manageUrl} target="_blank" rel="noopener noreferrer">
+            Reschedule in NeetoCal
+          </a>
+        </p>
+      )}
       <div className="stage-toggles">
-        {!m.proposal && (
+        {!m.proposal && !m.neeto.manageUrl && (
           <button
             type="button"
             className="stage-toggle"

@@ -36,6 +36,7 @@ import { canEditMeetingLink, parseMeetingUrl, visibleMeetingUrl } from "@/lib/me
 import { fmtMeetingTime } from "@/lib/format";
 import { checkSlots, otherSide, type Side } from "@/lib/slots";
 import { parseEasternInput } from "@/lib/time";
+import { cancelBooking, neetoWorkspace } from "@/lib/neetocal";
 import { isAllowedStage } from "@/lib/profile";
 import { currentMonth } from "@/lib/types";
 
@@ -271,6 +272,7 @@ export async function decideRequest(
           topic: request.topic,
           accepted: decision === "ACCEPTED",
           note: note || null,
+          bookOnCalendar: !!neetoWorkspace() && !!current.neetoCalSlug,
         }),
       },
     ]);
@@ -316,6 +318,7 @@ export async function scheduleMeeting(
   if (request.advisorId !== current.id) {
     return { ok: false, error: "Not your meeting." };
   }
+  if (request.neetoBookingSid) return { ok: false, error: BOOKED_IN_NEETOCAL };
 
   // The time is the advisor's to record, but not once anyone has said whether
   // the meeting happened. Entering it settles any times still on the table.
@@ -327,6 +330,7 @@ export async function scheduleMeeting(
         advisorMet: null,
         founderMet: null,
         adminMet: null,
+        neetoBookingSid: null,
       },
       data: { scheduledAt },
     });
@@ -358,6 +362,11 @@ export async function scheduleMeeting(
   revalidatePath("/founder/meetings");
   return { ok: true, message: "Meeting time saved." };
 }
+
+// A meeting booked on the advisor's NeetoCal page is moved there, so the
+// calendar invite and the app can't drift apart (lib/neetocal-sync.ts).
+const BOOKED_IN_NEETOCAL =
+  "This meeting was booked through NeetoCal, so change its time there.";
 
 // --- Agreeing a time: propose and pick -------------------------------------
 // Either side proposes up to three times for an accepted meeting; the other
@@ -415,9 +424,10 @@ async function proposeTimes(
   if (!canChangeTime(request)) {
     return { ok: false, error: "This meeting's time can't be changed any more." };
   }
+  if (request.neetoBookingSid) return { ok: false, error: BOOKED_IN_NEETOCAL };
 
   const done = await prisma.$transaction(async (tx) => {
-    // Re-check inside the transaction so a cancel can't slip in between.
+    // Re-check inside the transaction so a cancel or a booking can't slip in.
     const live = await tx.meetingRequest.count({
       where: {
         id: requestId,
@@ -425,6 +435,7 @@ async function proposeTimes(
         advisorMet: null,
         founderMet: null,
         adminMet: null,
+        neetoBookingSid: null,
       },
     });
     if (live === 0) return false;
@@ -519,6 +530,7 @@ async function pickTime(
           advisorMet: null,
           founderMet: null,
           adminMet: null,
+          neetoBookingSid: null,
         },
       },
     });
@@ -1086,6 +1098,14 @@ async function cancelMeeting(
     where: { id: requestId },
     include: { advisor: true, founder: true },
   });
+  // Free the slot in the advisor's calendar too. NeetoCal's cancel webhook then
+  // finds the meeting already cancelled and does nothing.
+  if (meeting?.neetoBookingSid) {
+    await cancelBooking(
+      meeting.neetoBookingSid,
+      `Cancelled on Pitch Labs Network: ${checked.reason}`
+    );
+  }
   if (meeting) {
     const other = side === "advisor" ? meeting.founder : meeting.advisor;
     const actor = side === "advisor" ? meeting.advisor : meeting.founder;

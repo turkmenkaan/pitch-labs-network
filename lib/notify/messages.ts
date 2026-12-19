@@ -54,13 +54,17 @@ export function requestDecidedMessage(a: {
   topic: string;
   accepted: boolean;
   note: string | null;
+  // The advisor takes bookings on NeetoCal: the founder books a time there.
+  bookOnCalendar?: boolean;
 }): Message {
   const who = escapeSlack(a.advisorName);
   const topic = escapeSlack(a.topic);
   const note = a.note ? `\n> ${escapeSlack(a.note).replace(/\n/g, "\n> ")}` : "";
   return {
     text: a.accepted
-      ? `*Request accepted.* ${who} accepted your meeting request "${topic}".${note}`
+      ? `*Request accepted.* ${who} accepted your meeting request "${topic}".${note}${
+          a.bookOnCalendar ? `\nBook a time on ${who}'s calendar in My meetings.` : ""
+        }`
       : `*Request declined.* ${who} declined your meeting request "${topic}".${note}`,
     path: "/founder/meetings",
   };
@@ -154,13 +158,16 @@ export function needsTimeReminderMessage(a: {
   otherName: string;
   topic: string;
   recipient: "advisor" | "founder";
-  // What the recipient is being asked to do.
-  action: "propose" | "pick";
+  // What the recipient is being asked to do. "book": on the advisor's NeetoCal
+  // page, from My meetings.
+  action: "propose" | "pick" | "book";
 }): Message {
   const ask =
     a.action === "propose"
       ? "Propose a few times, or enter one you've already agreed."
-      : `${escapeSlack(a.otherName)} proposed times. Pick one, or propose your own.`;
+      : a.action === "book"
+        ? `Book a time on ${escapeSlack(a.otherName)}'s calendar in My meetings.`
+        : `${escapeSlack(a.otherName)} proposed times. Pick one, or propose your own.`;
   return {
     text: `*Reminder:* "${escapeSlack(a.topic)}" with ${escapeSlack(a.otherName)} still has no time. ${ask}`,
     path: workspacePath(a.recipient),

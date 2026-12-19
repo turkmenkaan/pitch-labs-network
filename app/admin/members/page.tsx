@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { fmtDate } from "@/lib/format";
+import { bookingPageLink, neetoWorkspace } from "@/lib/neetocal";
 import { isAdvisorProfileComplete, isFounderProfileComplete } from "@/lib/profile";
 import { ViewAsButton } from "../_components/ViewAsButton";
 import {
@@ -31,6 +32,7 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
       ] }
     : {};
 
+  const workspace = neetoWorkspace();
   const rows =
     type === "advisor"
       ? (
@@ -50,6 +52,10 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
           meetings: a._count.requests,
           monthlyHoursLimit: null as number | null,
           advisorCallLimit: null as number | null,
+          // Without a workspace the field is hidden, so edits leave it alone.
+          neetoCalPage: workspace
+            ? a.neetoCalSlug ? bookingPageLink(workspace, a.neetoCalSlug) : null
+            : undefined,
         }))
       : (
           await prisma.founder.findMany({
@@ -68,6 +74,7 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
           meetings: f._count.requests,
           monthlyHoursLimit: f.monthlyHoursLimit,
           advisorCallLimit: f.advisorCallLimit,
+          neetoCalPage: undefined as string | null | undefined,
         }));
 
   // Roles the same email also holds, shown beside the name.
@@ -171,6 +178,7 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
                       email={m.email}
                       monthlyHoursLimit={m.monthlyHoursLimit}
                       advisorCallLimit={m.advisorCallLimit}
+                      neetoCalPage={m.neetoCalPage}
                       alsoRoles={alsoBy.get(m.email)}
                     />
                   </div>

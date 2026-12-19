@@ -2230,3 +2230,17 @@ body:has(.lp) {
     max-width: 300px;
   }
 }
+
+/* --- NeetoCal booking page, embedded in the founder's meeting card */
+.neeto-booking { margin-top: 12px; }
+.neeto-embed {
+  display: block;
+  width: 100%;
+  height: 720px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+@media (max-width: 640px) {
+  .neeto-embed { height: 900px; }
+}

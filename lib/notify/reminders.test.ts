@@ -96,6 +96,21 @@ describe("accepted but no time agreed", () => {
   it("is quiet once anyone has reported an outcome", () => {
     expect(plan([meeting({ founderMet: true })])).toHaveLength(0);
   });
+
+  it("nudges the founder to book when the advisor takes bookings on NeetoCal", () => {
+    const [n] = plan([meeting({ decidedAt: ago(2.5), bookOnNeetoCal: true })]);
+    expect(n.recipientEmail).toBe("fnd@x.test");
+    expect(n.message.text).toContain("Book a time on adv name's calendar");
+    expect(n.message.path).toBe("/founder/meetings");
+  });
+
+  it("goes back to the usual nudge once someone proposes times instead", () => {
+    const [n] = plan([
+      meeting({ bookOnNeetoCal: true, proposal: { by: "founder", createdAt: ago(3) } }),
+    ]);
+    expect(n.recipientEmail).toBe("adv@x.test");
+    expect(n.message.text).toContain("Pick one");
+  });
 });
 
 describe("meeting coming up", () => {

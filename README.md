@@ -201,6 +201,45 @@ and put the `xoxb-` token in `SLACK_BOT_TOKEN`.
 Keep local and staging on `log` (or `slack` with a `NOTIFY_ALLOWLIST` of your
 own email) so test data never messages real people.
 
+## Booking through NeetoCal
+
+An advisor can have a NeetoCal booking page in the Pitch Labs NeetoCal
+workspace. Once they accept a request, the founder's meeting card shows that
+page (embedded) instead of the propose-a-time form, with the founder's name,
+email and the request ID already filled in. The founder picks a time from the
+advisor's real calendar, and NeetoCal's webhook sets the meeting's time and
+call link. Advisors without a page keep the propose-and-pick flow.
+
+- **Booking, rescheduling and cancelling** in NeetoCal all reach the app
+  through `/api/neetocal/webhook`, which only reads calls signed with
+  `NEETOCAL_WEBHOOK_SECRET` (`lib/neetocal.ts`, `lib/neetocal-sync.ts`).
+- **Cancelling in the app** also cancels the NeetoCal booking, so the
+  advisor's calendar is freed.
+- **A NeetoCal-booked meeting is rescheduled in NeetoCal**, not with the app's
+  own time forms. The server refuses those.
+- A booking is only accepted for an accepted meeting with no time booked yet,
+  on its own advisor's page. Anything else is ignored, and a booking for a
+  meeting that is closed or already booked is cancelled in NeetoCal.
+
+One-time setup, per environment:
+
+1. In NeetoCal, create an API key (**Admin panel > API keys**, type "General")
+   and a webhook (**Admin panel > Webhooks**) pointing at
+   `<APP_URL>/api/neetocal/webhook`, with a secret, for booking created,
+   rescheduled and cancelled.
+2. On each advisor's booking page, add a short text question with the field
+   code `pln_request_id`, hidden and not required. Set the length to 1 hour.
+3. Under **Admin > Members**, edit the advisor and paste their booking page link.
+
+| Variable                  | Purpose                                                        |
+| ------------------------- | -------------------------------------------------------------- |
+| `NEETOCAL_WORKSPACE`      | Workspace subdomain, e.g. `pitch-labs-network`. Unset: no NeetoCal |
+| `NEETOCAL_WEBHOOK_SECRET` | The secret set on the NeetoCal webhook                         |
+| `NEETOCAL_API_KEY`        | API key, used to cancel bookings. Unset: nothing is sent       |
+
+The end-to-end tests post their own signed webhooks to a server with no API
+key, so they never touch the real NeetoCal (see `playwright.config.ts`).
+
 ## Project map
 
 | Path                   | Purpose                                                          |

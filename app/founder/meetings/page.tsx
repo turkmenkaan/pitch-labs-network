@@ -7,6 +7,7 @@ import { getFounderUsage } from "@/lib/guardrails";
 import { canCancelMeeting, getFounderStage, type FounderStage } from "@/lib/meeting";
 import { canEditMeetingLink, visibleMeetingUrl } from "@/lib/meetingUrl";
 import { openProposal } from "@/lib/slots";
+import { bookingPageUrl, clientBookingUrl, neetoWorkspace } from "@/lib/neetocal";
 import { AutoRefresh } from "@/app/components/AutoRefresh";
 import { TopBar } from "@/app/components/TopBar";
 import { UsageMeter } from "@/app/components/UsageMeter";
@@ -38,11 +39,17 @@ export default async function FounderMeetings() {
     orderBy: { createdAt: "desc" },
   });
 
+  const workspace = neetoWorkspace();
+
   const meetings = requests.map((r): FounderMeetingView & { sortKey: number } => {
     const ruling = r.notifications.find(
       (n) => n.type === "MEETING_CONFLICT" && n.resolved
     );
     const proposal = openProposal(r.slots);
+    const stage = getFounderStage({ ...r, proposedBy: proposal?.by ?? null });
+    const canBook =
+      workspace && r.advisor.neetoCalSlug && !r.neetoBookingSid &&
+      (stage === "ACCEPTED" || stage === "TIME_PROPOSED" || stage === "PICK_A_TIME");
     return {
       id: r.id,
       topic: r.topic,
@@ -51,7 +58,7 @@ export default async function FounderMeetings() {
       advisorTitle: r.advisor.title,
       estimatedHours: r.estimatedHours,
       month: formatMonth(r.month),
-      stage: getFounderStage({ ...r, proposedBy: proposal?.by ?? null }),
+      stage,
       scheduledAtLabel: r.scheduledAt ? fmtMeetingTime(r.scheduledAt, { weekday: true }) : null,
       decisionNote: r.decisionNote,
       adminRuling:
@@ -72,6 +79,17 @@ export default async function FounderMeetings() {
           id: x.id,
           label: fmtMeetingTime(x.startsAt, { weekday: true }),
         })),
+      },
+      neeto: {
+        bookingUrl: canBook
+          ? bookingPageUrl(workspace, r.advisor.neetoCalSlug!, {
+              name: current.name,
+              email: current.email,
+              requestId: r.id,
+            })
+          : null,
+        manageUrl:
+          workspace && r.neetoBookingSid ? clientBookingUrl(workspace, r.neetoBookingSid) : null,
       },
       sortKey: r.createdAt.getTime(),
     };

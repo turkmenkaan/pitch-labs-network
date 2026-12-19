@@ -13,6 +13,7 @@ import {
   writeAudit,
 } from "@/lib/admin";
 import { deliver } from "@/lib/notify";
+import { neetoWorkspace, parseBookingPage } from "@/lib/neetocal";
 import type { ActionState } from "../actions";
 
 // Every action here starts with getCurrentAdmin(), which 404s non-admins.
@@ -117,10 +118,22 @@ export async function updateMember(
     limits = { monthlyHoursLimit: hours, advisorCallLimit: calls };
   }
 
+  // Advisors only: their NeetoCal booking page (blank = none). Only sent when
+  // the field is on the form, so other edits leave it alone.
+  let neetoCalSlug: string | null | undefined;
+  if (type === "advisor" && formData.has("neetoCalPage")) {
+    const page = parseBookingPage(String(formData.get("neetoCalPage")), neetoWorkspace());
+    if ("error" in page) return { ok: false, error: page.error };
+    neetoCalSlug = page.slug;
+  }
+
   const moved = held.filter((r) => r !== type);
   await prisma.$transaction([
     type === "advisor"
-      ? prisma.advisor.update({ where: { id }, data: { name, email } })
+      ? prisma.advisor.update({
+          where: { id },
+          data: { name, email, ...(neetoCalSlug !== undefined && { neetoCalSlug }) },
+        })
       : prisma.founder.update({ where: { id }, data: { name, email, ...limits } }),
     ...(moved.includes("advisor")
       ? [prisma.advisor.update({ where: { email: before.email }, data: { email } })]
@@ -134,7 +147,11 @@ export async function updateMember(
   ]);
 
   const show = (n: number | null | undefined) => (n == null ? "default" : String(n));
-  const prev = before as { monthlyHoursLimit?: number | null; advisorCallLimit?: number | null };
+  const prev = before as {
+    monthlyHoursLimit?: number | null;
+    advisorCallLimit?: number | null;
+    neetoCalSlug?: string | null;
+  };
   const changes = [
     before.name !== name && `name "${before.name}" → "${name}"`,
     before.email !== email && `email ${before.email} → ${email}`,
@@ -144,6 +161,9 @@ export async function updateMember(
     limits &&
       (prev.advisorCallLimit ?? null) !== limits.advisorCallLimit &&
       `calls per advisor limit ${show(prev.advisorCallLimit)} → ${show(limits.advisorCallLimit)}`,
+    neetoCalSlug !== undefined &&
+      (prev.neetoCalSlug ?? null) !== neetoCalSlug &&
+      `NeetoCal page ${prev.neetoCalSlug ?? "none"} → ${neetoCalSlug ?? "none"}`,
   ].filter(Boolean);
   if (changes.length) {
     await writeAudit(admin, "member.update", type, id, `Edited ${type}: ${changes.join(", ")}`);

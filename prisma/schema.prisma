@@ -22,6 +22,10 @@ model Advisor {
   linkedinUrl  String?
   // Video call link copied onto each meeting when this advisor accepts it.
   defaultMeetingUrl String?
+  // Slug of this advisor's NeetoCal booking page in the Pitch Labs workspace
+  // (NEETOCAL_WORKSPACE). Set by an admin. When set, founders book a time on
+  // that page instead of trading proposed times (see lib/neetocal.ts).
+  neetoCalSlug String?
   // Set by an admin to block login and hide the advisor from the directory.
   // Members with meeting history can't be deleted, only deactivated.
   deactivatedAt DateTime?
@@ -107,6 +111,10 @@ model MeetingRequest {
   meetingUrl      String?
   meetingUrlSetBy String?
   meetingUrlSetAt DateTime?
+  // The NeetoCal booking behind scheduledAt, when the founder booked through
+  // the advisor's NeetoCal page. Its webhooks keep the time, link and
+  // cancellation in step (app/api/neetocal/webhook).
+  neetoBookingSid String? @unique
 
   notifications  AdminNotification[]
   slots          MeetingSlot[]

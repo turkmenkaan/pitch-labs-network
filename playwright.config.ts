@@ -11,6 +11,12 @@ loadDotEnv(".env.e2e");
 // never collide.
 process.env.E2E_RUN_ID ??= randomBytes(3).toString("hex");
 
+// NeetoCal settings the tests sign their fake webhooks with. A local run hands
+// the same values to the dev server; a staging run needs staging's values in
+// .env.e2e.
+process.env.NEETOCAL_WORKSPACE ??= "pln-e2e";
+process.env.NEETOCAL_WEBHOOK_SECRET ??= "e2e-neetocal-webhook-secret";
+
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const isLocal = new URL(baseURL).hostname === "localhost";
 const bypass = process.env.E2E_VERCEL_BYPASS_SECRET;
@@ -47,6 +53,10 @@ export default defineConfig({
           // Tests must never message real people, whatever .env says.
           NOTIFY_MODE: "log",
           SLACK_BOT_TOKEN: "",
+          // Fake bookings must never cancel anything in the real NeetoCal.
+          NEETOCAL_WORKSPACE: process.env.NEETOCAL_WORKSPACE,
+          NEETOCAL_WEBHOOK_SECRET: process.env.NEETOCAL_WEBHOOK_SECRET,
+          NEETOCAL_API_KEY: "",
         },
       }
     : undefined,

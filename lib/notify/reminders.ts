@@ -41,6 +41,8 @@ export type ReminderMeeting = {
   founderMet: boolean | null;
   adminMet: boolean | null;
   proposal: OpenProposal;
+  // The advisor takes bookings on their NeetoCal page (lib/neetocal.ts).
+  bookOnNeetoCal?: boolean;
   advisor: Person;
   founder: Person;
 };
@@ -104,8 +106,10 @@ export function planReminders(
     if (open && !m.scheduledAt) {
       const anchor = m.proposal?.createdAt ?? m.decidedAt ?? m.createdAt;
       if (t - anchor.getTime() >= NEEDS_TIME_AFTER_DAYS * DAY) {
+        // An advisor on NeetoCal waits for the founder to book on their page.
+        const booking = !m.proposal && !!m.bookOnNeetoCal;
         const recipient: "advisor" | "founder" =
-          m.proposal?.by === "advisor" ? "founder" : "advisor";
+          booking || m.proposal?.by === "advisor" ? "founder" : "advisor";
         if (active(recipient)) {
           out.push({
             type: "REMINDER_NEEDS_TIME",
@@ -115,7 +119,7 @@ export function planReminders(
               otherName: other(recipient).name,
               topic: m.topic,
               recipient,
-              action: m.proposal ? "pick" : "propose",
+              action: booking ? "book" : m.proposal ? "pick" : "propose",
             }),
           });
         }

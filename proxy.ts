@@ -43,6 +43,8 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/auth") ||
     // Cron route: it checks its own bearer secret.
     pathname.startsWith("/api/notifications/") ||
+    // NeetoCal webhook: it checks its own signature.
+    pathname.startsWith("/api/neetocal/") ||
     pathname === "/no-access";
 
   if (!user && !isPublicRoute) {

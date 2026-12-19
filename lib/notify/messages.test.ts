@@ -45,6 +45,15 @@ describe("messages", () => {
     expect(yes.text).toContain("accepted");
     expect(no.text).toContain("declined");
     expect(no.text).toContain("> Too busy\n> Sorry");
+    expect(yes.text).not.toContain("calendar");
+    const book = requestDecidedMessage({
+      advisorName: "Bo",
+      topic: "T",
+      accepted: true,
+      note: null,
+      bookOnCalendar: true,
+    });
+    expect(book.text).toContain("Book a time on Bo's calendar in My meetings.");
   });
 
   it("cancellation links to the other side's workspace", () => {

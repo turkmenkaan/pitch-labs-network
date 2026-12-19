@@ -7,6 +7,7 @@ import {
   REQUEST_NUDGES_DAYS,
   type ReminderMeeting,
 } from "./reminders";
+import { neetoWorkspace } from "@/lib/neetocal";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -43,6 +44,7 @@ export async function runReminders(now: Date = new Date()): Promise<{ sent: numb
     prisma.admin.findMany({ select: { id: true, email: true } }),
   ]);
 
+  const neetoCal = !!neetoWorkspace();
   const meetings: ReminderMeeting[] = [...pending, ...accepted].map((m) => {
     const proposal = openProposal(m.slots, now);
     return {
@@ -60,6 +62,7 @@ export async function runReminders(now: Date = new Date()): Promise<{ sent: numb
       proposal: proposal
         ? { by: proposal.by, createdAt: proposal.slots[0].createdAt }
         : null,
+      bookOnNeetoCal: neetoCal && !!m.advisor.neetoCalSlug && !m.neetoBookingSid,
       advisor: m.advisor,
       founder: m.founder,
     };
