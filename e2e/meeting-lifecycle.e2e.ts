@@ -4,7 +4,7 @@ import { db, expect, test } from "./fixtures";
 import { createRequest, uniqueTopic } from "./helpers/data";
 import { card, enterAgreedTime, proposeTimes, sendRequest, usageMeter } from "./helpers/flows";
 
-test("a request goes from sent to accepted, scheduled and confirmed by both sides", async ({
+test("a request goes from sent to accepted, scheduled, confirmed and rated by both sides", async ({
   founder,
   advisor,
 }) => {
@@ -66,6 +66,13 @@ test("a request goes from sent to accepted, scheduled and confirmed by both side
   await expect(mine.locator(".pill")).toHaveText("Completed");
   await expect(mine).toContainText("You both confirmed this meeting took place.");
 
+  // ...and rates the advisor in turn.
+  const founderFeedback = "Concrete, honest advice on our pricing.";
+  await mine.getByRole("button", { name: "5 stars" }).click();
+  await mine.getByPlaceholder(/was the advice useful/i).fill(founderFeedback);
+  await mine.getByRole("button", { name: "Submit feedback" }).click();
+  await expect(mine).toContainText(founderFeedback);
+
   const done = await db().meetingRequest.findUniqueOrThrow({
     where: { id: request.id },
   });
@@ -75,6 +82,8 @@ test("a request goes from sent to accepted, scheduled and confirmed by both side
     founderMet: true,
     advisorRating: 4,
     advisorFeedback: feedback,
+    founderRating: 5,
+    founderFeedback,
   });
 });
 

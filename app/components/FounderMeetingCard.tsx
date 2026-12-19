@@ -1,16 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   recordFounderOutcome,
+  submitFounderFeedback,
   withdrawRequest,
   type ActionState,
 } from "../actions";
 import { CancelMeeting } from "./CancelMeeting";
 import { TimeNegotiation, type ProposalView } from "./TimeNegotiation";
 import { MeetingLink, type LinkView } from "./MeetingLink";
-import { FOUNDER_STAGE_LABELS, type FounderStage } from "@/lib/meeting";
+import {
+  FOUNDER_STAGE_LABELS,
+  needsFounderFeedback,
+  type FounderStage,
+} from "@/lib/meeting";
 
 export type FounderMeetingView = {
   id: string;
@@ -29,6 +34,8 @@ export type FounderMeetingView = {
   cancelReason: string | null;
   proposal: ProposalView;
   link: LinkView;
+  // The founder's own rating of the advisor. `open` once they can leave it.
+  feedback: { open: boolean; rating: number | null; text: string | null };
 };
 
 const STAGE_PILL: Record<FounderStage, string> = {
@@ -71,6 +78,65 @@ function AnswerForm({ m, compact }: { m: FounderMeetingView; compact?: boolean }
       </div>
       {state?.error && <p className="stage-error">{state.error}</p>}
     </form>
+  );
+}
+
+function FeedbackForm({ m }: { m: FounderMeetingView }) {
+  const [state, action, pending] = useActionState<ActionState, FormData>(
+    submitFounderFeedback,
+    null
+  );
+  const [rating, setRating] = useState(0);
+  return (
+    <form action={action} className="stage-form">
+      <p className="stage-prompt">
+        How was your meeting with <b>{m.advisorName}</b>? Only the Pitch Labs
+        team sees your rating.
+      </p>
+      <input type="hidden" name="requestId" value={m.id} />
+      <input type="hidden" name="rating" value={rating} />
+      <div className="stars" role="radiogroup" aria-label="Rating">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            type="button"
+            key={n}
+            className={`star ${n <= rating ? "on" : ""}`}
+            aria-label={`${n} star${n > 1 ? "s" : ""}`}
+            aria-pressed={n <= rating}
+            onClick={() => setRating(n)}
+          >
+            ★
+          </button>
+        ))}
+      </div>
+      <textarea
+        name="feedback"
+        className="feedback-input"
+        placeholder="Was the advice useful? Anything the network should know?"
+        rows={3}
+      />
+      {state?.error && <p className="stage-error">{state.error}</p>}
+      <button className="btn btn-primary" disabled={pending}>
+        {pending ? "Saving…" : "Submit feedback"}
+      </button>
+    </form>
+  );
+}
+
+function FeedbackReadout({ m }: { m: FounderMeetingView }) {
+  const rating = m.feedback.rating ?? 0;
+  return (
+    <div className="stage-form">
+      <p className="stage-prompt muted">Your feedback</p>
+      <div className="rating-readout" aria-label={`Rated ${rating} of 5`}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <span key={n} className={`star ${n <= rating ? "on" : ""}`}>
+            ★
+          </span>
+        ))}
+      </div>
+      <p className="decision-note">{m.feedback.text}</p>
+    </div>
   );
 }
 
@@ -246,6 +312,9 @@ export function FounderMeetingCard({ meeting: m }: { meeting: FounderMeetingView
           You both confirmed this meeting didn&apos;t take place.
         </p>
       )}
+
+      {needsFounderFeedback(m.feedback) && <FeedbackForm m={m} />}
+      {m.feedback.text != null && <FeedbackReadout m={m} />}
     </article>
   );
 }

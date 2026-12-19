@@ -265,6 +265,8 @@ async function main() {
         advisorRating: 5,
         advisorFeedback:
           "Sharp team. Pointed them at batching + a caching layer; they're going to prototype both.",
+        founderRating: 5,
+        founderFeedback: "Daniel found our p99 problem in ten minutes. Clear next steps.",
         outcomeRecordedAt: daysFromNow(-9, 16),
       },
     ],

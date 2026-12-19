@@ -61,6 +61,11 @@ export default async function ConflictsPage() {
                   Advisor feedback{m.advisorRating ? ` (${m.advisorRating}/5)` : ""}: {m.advisorFeedback}
                 </blockquote>
               )}
+              {m.founderFeedback && (
+                <blockquote className="adm-quote">
+                  Founder feedback{m.founderRating ? ` (${m.founderRating}/5)` : ""}: {m.founderFeedback}
+                </blockquote>
+              )}
               <ResolveConflictForm notificationId={c.id} />
             </article>
           );
