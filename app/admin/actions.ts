@@ -13,7 +13,8 @@ import {
   writeAudit,
 } from "@/lib/admin";
 import { deliver } from "@/lib/notify";
-import { neetoWorkspace, parseBookingPage } from "@/lib/neetocal";
+import { bookingPageLink, neetoWorkspace, parseBookingPage } from "@/lib/neetocal";
+import { setUpBookingPage } from "@/lib/neetocal-setup";
 import type { ActionState } from "../actions";
 
 // Every action here starts with getCurrentAdmin(), which 404s non-admins.
@@ -170,6 +171,61 @@ export async function updateMember(
   }
   revalidateAdmin();
   return { ok: true, message: "Saved." };
+}
+
+// Invites an advisor to NeetoCal and, once they've connected their calendar,
+// creates their booking page from the template and links it. Safe to click
+// again: it carries on from wherever things stand.
+export async function setUpNeetoCal(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  const { current: admin } = await getCurrentAdmin();
+
+  const id = String(formData.get("id") ?? "");
+  const advisor = id ? await prisma.advisor.findUnique({ where: { id } }) : null;
+  if (!advisor) return { ok: false, error: "Advisor not found." };
+  if (advisor.neetoCalSlug) {
+    return { ok: false, error: `${advisor.name} already has a NeetoCal booking page.` };
+  }
+
+  const outcome = await setUpBookingPage(advisor);
+  if (outcome.kind === "error") return { ok: false, error: outcome.message };
+
+  if (outcome.invited) {
+    await writeAudit(admin, "member.neetocal", "advisor", id, `Invited advisor ${advisor.name} to NeetoCal`);
+  }
+  if (outcome.kind === "waiting") {
+    revalidateAdmin();
+    return {
+      ok: true,
+      message: outcome.invited
+        ? `Invited ${advisor.name} to NeetoCal. Once they accept and connect their Google Calendar, click "Set up NeetoCal" again to create their booking page.`
+        : `${advisor.name} hasn't connected their Google Calendar in NeetoCal yet. Once they do, click "Set up NeetoCal" again.`,
+    };
+  }
+
+  // Only if nobody linked a page in the meantime.
+  const saved = await prisma.advisor.updateMany({
+    where: { id, neetoCalSlug: null },
+    data: { neetoCalSlug: outcome.slug },
+  });
+  if (saved.count === 0) {
+    return { ok: false, error: `${advisor.name} already has a NeetoCal booking page.` };
+  }
+  await writeAudit(
+    admin,
+    "member.update",
+    "advisor",
+    id,
+    `Edited advisor: NeetoCal page none → ${outcome.slug} (${outcome.reused ? "found in NeetoCal" : "created from the template"})`
+  );
+  revalidateAdmin();
+  const link = bookingPageLink(neetoWorkspace()!, outcome.slug);
+  return {
+    ok: true,
+    message: `${outcome.reused ? "Linked" : "Created and linked"} ${advisor.name}'s booking page: ${link}`,
+  };
 }
 
 export async function setMemberActive(

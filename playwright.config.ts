@@ -16,6 +16,10 @@ process.env.E2E_RUN_ID ??= randomBytes(3).toString("hex");
 // .env.e2e.
 process.env.NEETOCAL_WORKSPACE ??= "pln-e2e";
 process.env.NEETOCAL_WEBHOOK_SECRET ??= "e2e-neetocal-webhook-secret";
+// The server's NeetoCal API calls go to a stand-in the setup tests run
+// (e2e/helpers/neetocal-api.ts), never to the real NeetoCal.
+process.env.NEETOCAL_API_URL = "http://127.0.0.1:4599/api/external/v2";
+process.env.NEETOCAL_TEMPLATE_ID ??= "e2e-template";
 
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const isLocal = new URL(baseURL).hostname === "localhost";
@@ -53,10 +57,13 @@ export default defineConfig({
           // Tests must never message real people, whatever .env says.
           NOTIFY_MODE: "log",
           SLACK_BOT_TOKEN: "",
-          // Fake bookings must never cancel anything in the real NeetoCal.
+          // Fake bookings must never touch the real NeetoCal: its API calls
+          // go to the stand-in, with a made-up key.
           NEETOCAL_WORKSPACE: process.env.NEETOCAL_WORKSPACE,
           NEETOCAL_WEBHOOK_SECRET: process.env.NEETOCAL_WEBHOOK_SECRET,
-          NEETOCAL_API_KEY: "",
+          NEETOCAL_API_KEY: "e2e-neetocal-key",
+          NEETOCAL_API_URL: process.env.NEETOCAL_API_URL,
+          NEETOCAL_TEMPLATE_ID: process.env.NEETOCAL_TEMPLATE_ID,
         },
       }
     : undefined,

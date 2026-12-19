@@ -6,7 +6,10 @@
 // Settings (all optional; without them nobody sees NeetoCal):
 //   NEETOCAL_WORKSPACE       workspace subdomain, e.g. "pitch-labs-network"
 //   NEETOCAL_WEBHOOK_SECRET  the secret set on the NeetoCal webhook
-//   NEETOCAL_API_KEY         a "General" API key, used to cancel bookings
+//   NEETOCAL_API_KEY         a "General" API key, used to cancel bookings and
+//                            to set advisors up (lib/neetocal-setup.ts)
+//   NEETOCAL_TEMPLATE_ID     the template new advisor pages are made from
+//   NEETOCAL_API_URL         tests only: a stand-in for NeetoCal's API
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 // Field code of the hidden booking question that carries our meeting request
@@ -49,6 +52,19 @@ export function parseBookingPage(
     return { error: "That link isn't a NeetoCal booking page." };
   }
   return { slug: parts[0].toLowerCase() };
+}
+
+// The link we give a new advisor's page: "meeting-with-jane-doe".
+export function bookingPageSlug(name: string): string {
+  const words = name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60)
+    .replace(/-+$/, "");
+  return words ? `meeting-with-${words}` : "meeting-with-advisor";
 }
 
 export const bookingPageLink = (workspace: string, slug: string) =>
@@ -187,34 +203,65 @@ export function parseWebhook(body: unknown): BookingEvent {
   return { kind: "ignored", reason: `unhandled event "${String(w.method)}"` };
 }
 
-// --- Outgoing: cancel a booking ----------------------------------------------
+// --- Outgoing API calls --------------------------------------------------------
+// Null without a workspace and API key: nothing is sent.
+export function neetoApi(): { base: string; key: string } | null {
+  const workspace = neetoWorkspace();
+  const key = process.env.NEETOCAL_API_KEY?.trim();
+  if (!workspace || !key) return null;
+  const base =
+    process.env.NEETOCAL_API_URL?.trim().replace(/\/+$/, "") ||
+    `https://${workspace}.neetocal.com/api/external/v2`;
+  return { base, key };
+}
+
+export type ApiResult = { status: number; body: Record<string, unknown> };
+
+// One JSON call. Network failures come back as status 0.
+export async function neetoFetch(
+  api: { base: string; key: string },
+  method: string,
+  path: string,
+  body?: unknown
+): Promise<ApiResult> {
+  try {
+    const res = await fetch(api.base + path, {
+      method,
+      headers: { "X-Api-Key": api.key, "Content-Type": "application/json", Accept: "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const text = await res.text();
+    let parsed: unknown = {};
+    try {
+      parsed = text ? JSON.parse(text) : {};
+    } catch {
+      parsed = {};
+    }
+    return { status: res.status, body: isObj(parsed) ? parsed : {} };
+  } catch (e) {
+    console.error(`[neetocal] ${method} ${path} failed:`, e);
+    return { status: 0, body: {} };
+  }
+}
+
+// --- Cancel a booking ---------------------------------------------------------
 // Best effort: the meeting is already cancelled on our side, and NeetoCal's own
 // cancel webhook comes back as a no-op. Without an API key (tests, local
 // development) nothing is sent.
 export async function cancelBooking(sid: string, reason: string): Promise<boolean> {
-  const workspace = neetoWorkspace();
-  const key = process.env.NEETOCAL_API_KEY?.trim();
-  if (!workspace || !key) {
+  const api = neetoApi();
+  if (!api) {
     console.info(`[neetocal] not configured; would cancel booking ${sid}: ${reason}`);
     return false;
   }
-  try {
-    const res = await fetch(
-      `https://${workspace}.neetocal.com/api/external/v2/bookings/${encodeURIComponent(sid)}`,
-      {
-        method: "PATCH",
-        headers: { "X-Api-Key": key, "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "cancelled", cancel_reason: reason }),
-        signal: AbortSignal.timeout(8000),
-      }
-    );
-    if (!res.ok) {
-      console.error(`[neetocal] cancelling booking ${sid} failed: HTTP ${res.status}`);
-      return false;
-    }
-    return true;
-  } catch (e) {
-    console.error(`[neetocal] cancelling booking ${sid} failed:`, e);
+  const res = await neetoFetch(api, "PATCH", `/bookings/${encodeURIComponent(sid)}`, {
+    status: "cancelled",
+    cancel_reason: reason,
+  });
+  if (res.status < 200 || res.status >= 300) {
+    console.error(`[neetocal] cancelling booking ${sid} failed: HTTP ${res.status}`);
     return false;
   }
+  return true;
 }

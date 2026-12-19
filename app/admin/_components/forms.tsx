@@ -9,6 +9,7 @@ import {
   resolveConflict,
   retryNotification,
   setMemberActive,
+  setUpNeetoCal,
   updateMember,
 } from "../actions";
 
@@ -140,6 +141,44 @@ export function EditMemberForm({
       <button className="btn btn-primary" disabled={pending}>
         {pending ? "Saving…" : "Save"}
       </button>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+// Advisors without a booking page: invite them to NeetoCal and, once they've
+// connected their calendar, create the page. Click again to carry on.
+export function SetUpNeetoCalForm({
+  id,
+  name,
+  hasPage,
+}: {
+  id: string;
+  name: string;
+  /** Already linked: nothing to offer, but a message from the click that
+   *  linked it stays on screen. */
+  hasPage: boolean;
+}) {
+  const [state, action, pending] = useActionState<ActionState, FormData>(
+    setUpNeetoCal,
+    null
+  );
+  if (hasPage && !state) return null;
+  return (
+    <form action={action} className="adm-form adm-form-inline" data-testid="neetocal-setup">
+      <input type="hidden" name="id" value={id} />
+      {!hasPage && (
+        <>
+          <p className="adm-sub">
+            {`Or let us set it up: this invites ${name} to NeetoCal, and once they've ` +
+              "connected their Google Calendar there, creates their booking page from " +
+              "the Pitch Labs template and links it."}
+          </p>
+          <button className="btn btn-ghost" disabled={pending}>
+            {pending ? "Setting up…" : "Set up NeetoCal"}
+          </button>
+        </>
+      )}
       <Feedback state={state} />
     </form>
   );

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  bookingPageSlug,
   bookingPageUrl,
   parseBookingPage,
   parseMeetingTime,
@@ -158,5 +159,15 @@ describe("bookingPageUrl", () => {
     expect(u.searchParams.get("name")).toBe("Ada Founder");
     expect(u.searchParams.get("email")).toBe("ada+x@example.com");
     expect(u.searchParams.get(REQUEST_ID_FIELD)).toBe("req_123");
+  });
+});
+
+describe("bookingPageSlug", () => {
+  it("makes a NeetoCal link from the advisor's name", () => {
+    expect(bookingPageSlug("Jane Doe")).toBe("meeting-with-jane-doe");
+    expect(bookingPageSlug("  José  Núñez-Ortiz ")).toBe("meeting-with-jose-nunez-ortiz");
+    expect(bookingPageSlug("Dr. A.B. O'Neil")).toBe("meeting-with-dr-a-b-o-neil");
+    expect(bookingPageSlug("李")).toBe("meeting-with-advisor");
+    expect(bookingPageSlug("x".repeat(80))).toBe(`meeting-with-${"x".repeat(60)}`);
   });
 });

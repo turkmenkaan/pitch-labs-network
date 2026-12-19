@@ -227,18 +227,35 @@ One-time setup, per environment:
    and a webhook (**Admin panel > Webhooks**) pointing at
    `<APP_URL>/api/neetocal/webhook`, with a secret, for booking created,
    rescheduled and cancelled.
-2. On each advisor's booking page, add a short text question with the field
-   code `pln_request_id`, hidden and not required. Set the length to 1 hour.
-3. Under **Admin > Members**, edit the advisor and paste their booking page link.
+2. Create a template (**Admin panel > Templates**) for advisor pages: 1 hour,
+   Google Meet, and a short text question with the field code
+   `pln_request_id`, hidden and not required. Set `NEETOCAL_TEMPLATE_ID` to
+   its ID (from `GET /meeting-templates`).
+
+Then, per advisor, under **Admin > Members > Edit**, click **Set up NeetoCal**
+(`lib/neetocal-setup.ts`):
+
+1. The first click invites them to the workspace. NeetoCal emails them.
+2. They accept and connect their Google Calendar. NeetoCal won't create a
+   Google Meet page before that.
+3. The next click creates their page from the template
+   (`meeting-with-<their-name>`) and links it. Clicking early just says
+   they haven't connected yet.
+
+A page made by hand works too: give it the same settings and paste its link
+into **NeetoCal booking page**.
 
 | Variable                  | Purpose                                                        |
 | ------------------------- | -------------------------------------------------------------- |
 | `NEETOCAL_WORKSPACE`      | Workspace subdomain, e.g. `pitch-labs-network`. Unset: no NeetoCal |
 | `NEETOCAL_WEBHOOK_SECRET` | The secret set on the NeetoCal webhook                         |
-| `NEETOCAL_API_KEY`        | API key, used to cancel bookings. Unset: nothing is sent       |
+| `NEETOCAL_API_KEY`        | API key, used to cancel bookings and set advisors up. Unset: nothing is sent |
+| `NEETOCAL_TEMPLATE_ID`    | Template new advisor pages are made from. Unset: no **Set up NeetoCal** button |
 
-The end-to-end tests post their own signed webhooks to a server with no API
-key, so they never touch the real NeetoCal (see `playwright.config.ts`).
+The end-to-end tests post their own signed webhooks, and point the server's
+API calls (`NEETOCAL_API_URL`) at a stand-in the setup tests run, so they never
+touch the real NeetoCal (see `playwright.config.ts`). Start a dev server for
+them with the same settings as that file's `webServer.env`.
 
 ## Project map
 

@@ -36,10 +36,11 @@ export async function memberRow(
   return row;
 }
 
-// Opens a member's Edit panel and returns its form.
+// Opens a member's Edit panel and returns its form (not the NeetoCal setup
+// form that can sit below it).
 export async function openEdit(row: Locator): Promise<Locator> {
   await row.locator("details.adm-edit summary").click();
-  return row.locator("details.adm-edit form");
+  return row.locator("details.adm-edit form:not([data-testid=neetocal-setup])");
 }
 
 // Turns off the browser's own checks (required, type=email, min/max) so the

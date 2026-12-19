@@ -2,12 +2,14 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { fmtDate } from "@/lib/format";
 import { bookingPageLink, neetoWorkspace } from "@/lib/neetocal";
+import { neetoSetupReady } from "@/lib/neetocal-setup";
 import { isAdvisorProfileComplete, isFounderProfileComplete } from "@/lib/profile";
 import { ViewAsButton } from "../_components/ViewAsButton";
 import {
   ActiveToggle,
   AddMemberForm,
   EditMemberForm,
+  SetUpNeetoCalForm,
 } from "../_components/forms";
 
 type SP = Promise<{ [k: string]: string | string[] | undefined }>;
@@ -33,6 +35,7 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
     : {};
 
   const workspace = neetoWorkspace();
+  const canSetUp = type === "advisor" && !!workspace && neetoSetupReady();
   const rows =
     type === "advisor"
       ? (
@@ -181,6 +184,9 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
                       neetoCalPage={m.neetoCalPage}
                       alsoRoles={alsoBy.get(m.email)}
                     />
+                    {canSetUp && (
+                      <SetUpNeetoCalForm id={m.id} name={m.name} hasPage={m.neetoCalPage !== null} />
+                    )}
                   </div>
                 </details>
                 <ActiveToggle type={type} id={m.id} active={!m.deactivatedAt} />
