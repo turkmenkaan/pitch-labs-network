@@ -4,7 +4,13 @@ import { getRoles, getCurrentFounder } from "@/lib/session";
 import { fmtMeetingTime } from "@/lib/format";
 import { currentMonth, formatMonth } from "@/lib/types";
 import { getFounderUsage } from "@/lib/guardrails";
-import { canCancelMeeting, getFounderStage, type FounderStage } from "@/lib/meeting";
+import {
+  canCancelMeeting,
+  founderCanLeaveFeedback,
+  getFounderStage,
+  needsFounderFeedback,
+  type FounderStage,
+} from "@/lib/meeting";
 import { canEditMeetingLink, visibleMeetingUrl } from "@/lib/meetingUrl";
 import { openProposal } from "@/lib/slots";
 import { bookingPageUrl, clientBookingUrl, neetoWorkspace } from "@/lib/neetocal";
@@ -18,8 +24,10 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const SECTIONS: { title: string; stages: FounderStage[]; empty?: string }[] = [
-  { title: "Needs your answer", stages: ["NEEDS_ANSWER", "PICK_A_TIME"] },
+// A meeting still waiting for the founder's feedback sits under "Needs your
+// answer", whatever its stage.
+const SECTIONS: { title: string; stages: FounderStage[]; feedback?: boolean }[] = [
+  { title: "Needs your answer", stages: ["NEEDS_ANSWER", "PICK_A_TIME"], feedback: true },
   { title: "Accepted & upcoming", stages: ["ACCEPTED", "TIME_PROPOSED", "UPCOMING"] },
   { title: "Waiting on the advisor", stages: ["WAITING_ADVISOR"] },
   {
@@ -66,6 +74,11 @@ export default async function FounderMeetings() {
           ? { met: r.adminMet, note: ruling?.resolutionNote ?? null }
           : null,
       canCancel: canCancelMeeting(r),
+      feedback: {
+        open: founderCanLeaveFeedback(r),
+        rating: r.founderRating,
+        text: r.founderFeedback,
+      },
       cancelledBy: r.cancelledBy,
       cancelReason: r.cancelReason,
       link: {
@@ -122,7 +135,9 @@ export default async function FounderMeetings() {
           </div>
         ) : (
           SECTIONS.map((s) => {
-            const items = meetings.filter((m) => s.stages.includes(m.stage));
+            const items = meetings.filter((m) =>
+              needsFounderFeedback(m.feedback) ? !!s.feedback : s.stages.includes(m.stage)
+            );
             if (items.length === 0) return null;
             return (
               <section key={s.title} style={{ marginBottom: 44 }}>

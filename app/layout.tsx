@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Mono, Fraunces, Hanken_Grotesk, Public_Sans } from "next/font/google";
+import { DM_Mono, Fraunces, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -11,14 +11,6 @@ const fraunces = Fraunces({
 const hanken = Hanken_Grotesk({
   subsets: ["latin"],
   variable: "--font-hanken",
-  display: "swap",
-});
-
-// Brand headline font. The brand body font, Kollektif, isn't on Google Fonts, so
-// the landing page uses Public Sans for body text until its files are added.
-const publicSans = Public_Sans({
-  subsets: ["latin"],
-  variable: "--font-public-sans",
   display: "swap",
 });
 
@@ -48,7 +40,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${hanken.variable} ${dmMono.variable} ${publicSans.variable}`}>
+    <html lang="en" className={`${fraunces.variable} ${hanken.variable} ${dmMono.variable}`}>
       <body>{children}</body>
     </html>
   );

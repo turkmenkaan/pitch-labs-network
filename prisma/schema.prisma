@@ -100,6 +100,10 @@ model MeetingRequest {
   // Feedback the advisor leaves once a meeting has happened.
   advisorRating  Int? // 1–5
   advisorFeedback String?
+  // Feedback the founder leaves on the advisor once they say it happened.
+  // Like the advisor's, only admins see it.
+  founderRating   Int? // 1–5
+  founderFeedback String?
   outcomeRecordedAt DateTime?
   // Set when either side cancels an accepted meeting before it happens
   // (status becomes CANCELLED); cancelledBy is "advisor" or "founder".

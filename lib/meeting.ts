@@ -172,6 +172,21 @@ export function getFounderStage(
   return m.scheduledAt.getTime() > now.getTime() ? "UPCOMING" : "NEEDS_ANSWER";
 }
 
+// The founder can rate the advisor once they've said the meeting happened, or
+// an admin ruled that it did. Mirrors the advisor's NEEDS_FEEDBACK gate, which
+// goes on the advisor's own answer.
+export function founderCanLeaveFeedback(m: {
+  status: string;
+  founderMet: boolean | null;
+  adminMet: boolean | null;
+}): boolean {
+  return m.status === "ACCEPTED" && (m.adminMet ?? m.founderMet) === true;
+}
+
+// Feedback is open and the founder hasn't given it yet.
+export const needsFounderFeedback = (f: { open: boolean; text: string | null }) =>
+  f.open && f.text == null;
+
 export const FOUNDER_STAGE_LABELS: Record<FounderStage, string> = {
   WAITING_ADVISOR: "Pending",
   DECLINED: "Declined",

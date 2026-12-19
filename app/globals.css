@@ -1,6 +1,6 @@
 /* ===========================================================================
    Pitch Labs Network — editorial / refined design system
-   Paper background, ink type, deep-teal counsel accent.
+   Paper background, ink type, Pitch Labs purple accent.
    =========================================================================== */
 
 :root {
@@ -12,9 +12,15 @@
   --line: #e0dacd;
   --line-strong: #cfc7b5;
 
-  --teal: #14564a;
-  --teal-deep: #0e3d34;
-  --teal-tint: #e4ede9;
+  /* The accent tokens keep their old "teal" names. The colour is halfway
+     between the Pitch Labs palette purple (#625273) and the raspberry of the
+     microphone mark (#A8006C); the ring gradient runs from one to the other. */
+  --teal: #852970;
+  --teal-deep: #6a2059;
+  --teal-tint: #f3e6ef;
+  --mic: #a8006c;
+  --purple: #625273;
+  --tan: #b8a085;
 
   --amber: #9a6a12;
   --amber-tint: #f6ecd6;
@@ -46,10 +52,10 @@ body {
   background-color: var(--paper);
   background-image: radial-gradient(
       circle at 14% 18%,
-      rgba(20, 86, 74, 0.05),
+      rgba(133, 41, 112, 0.05),
       transparent 42%
     ),
-    radial-gradient(circle at 88% 8%, rgba(154, 106, 18, 0.05), transparent 38%);
+    radial-gradient(circle at 88% 8%, rgba(184, 160, 133, 0.08), transparent 38%);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 16px;
@@ -102,8 +108,19 @@ button {
 
 .brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
+}
+/* The mark and wordmark stay on one line, with the mic centred on the text. */
+.brand .mark,
+.adm-mark {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.brand .mark em,
+.adm-mark em {
+  margin-right: 0.28em;
 }
 .brand .mark {
   font-family: var(--font-display);
@@ -681,6 +698,7 @@ button.star:hover {
   border-left: 1px solid var(--line-strong);
 }
 .nav-link {
+  white-space: nowrap;
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -892,9 +910,49 @@ button.star:hover {
     border-right: none;
     border-bottom: 1px solid var(--line);
   }
+  /* Phones: brand, then the nav, then who is signed in, each on its own row,
+     with the same side padding as the page below. */
+  .shell {
+    padding: 0 20px 80px;
+  }
   .topbar {
     flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 20px 20px 0;
+  }
+  .brand {
+    flex-direction: column;
     align-items: flex-start;
+    gap: 10px;
+  }
+  .nav {
+    align-self: stretch;
+    margin: 0 -20px;
+    padding: 0 20px;
+    border-left: 0;
+    gap: 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-link {
+    padding: 8px 0 10px;
+  }
+  .session {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 12px 0 14px;
+    border-top: 1px solid var(--line);
+  }
+  .session-who {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .session .btn {
+    white-space: nowrap;
   }
 }
 
@@ -1540,6 +1598,17 @@ button.star:hover {
 @media (max-width: 860px) {
   .adm-bar-inner {
     grid-template-columns: 1fr;
+    padding: 20px 20px 0;
+  }
+  .adm-brand {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  /* Tabs scroll edge to edge; the first label lines up with the brand. */
+  .adm-nav {
+    margin: 10px -20px 0;
+    padding: 0 4px;
+    scrollbar-width: none;
   }
   .adm-session {
     grid-row: auto;
@@ -1995,60 +2064,24 @@ body[data-preview] main form select {
 /* --- Brand mark (microphone badge beside the wordmark) -------------------- */
 .brand-mark {
   display: inline-block;
+  flex-shrink: 0;
   vertical-align: -0.28em;
   margin-right: 8px;
 }
 
 /* ===========================================================================
-   Landing page brand theme (Pitch Labs kit). The rest of the app keeps the
-   cream theme. Colours: #18072B purple, #FFF text, #12C2E8 to #C471ED gradient,
-   #DC05F7 accent. Overriding the tokens here restyles buttons and cards too.
+   Landing page brand touches on the cream theme: pill buttons, the larger
+   mark, and a raspberry-to-purple ring around advisor faces and the closing card.
    =========================================================================== */
-body:has(.lp) {
-  background-color: #18072b;
-  /* Soft colour glow behind the hero, painted on the body so it can't make the
-     page scroll sideways. */
-  background-image:
-    radial-gradient(ellipse 50% 520px at 80% 0, rgba(196, 113, 237, 0.12), transparent 70%),
-    radial-gradient(ellipse 45% 460px at 10% 0, rgba(18, 194, 232, 0.08), transparent 70%);
-  background-repeat: no-repeat;
-}
 .lp {
-  --paper: #18072b;
-  --paper-raised: #241239;
-  --ink: #ece8f3;
-  --ink-soft: rgba(236, 232, 243, 0.72);
-  --ink-faint: rgba(236, 232, 243, 0.62);
-  --line: rgba(236, 232, 243, 0.1);
-  --line-strong: rgba(236, 232, 243, 0.2);
-  --teal: #6ec9e0;
-  --teal-deep: #5ab4cb;
-  --teal-tint: #241239;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 36px -20px rgba(0, 0, 0, 0.7);
-  --font-display: var(--font-public-sans), "Helvetica Neue", Arial, sans-serif;
-  --font-body: var(--font-public-sans), "Helvetica Neue", Arial, sans-serif;
-  --brand-gradient: linear-gradient(100deg, #6ec9e0, #b48ae0);
-  font-family: var(--font-body);
-  color: var(--ink);
+  --brand-gradient: linear-gradient(100deg, var(--mic), var(--purple));
   position: relative;
 }
-.lp h1,
-.lp h2,
-.lp h3 {
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
 .lp .mark {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.2rem;
-  letter-spacing: -0.02em;
-  color: var(--ink);
   display: inline-flex;
   align-items: center;
 }
 .lp .mark em {
-  font-style: normal;
   margin-right: 0.28em;
 }
 .lp .brand-mark {
@@ -2061,20 +2094,6 @@ body:has(.lp) {
   line-height: 1.04;
   letter-spacing: -0.03em;
 }
-.lp-num {
-  color: var(--teal);
-}
-.lp-hero h1 em {
-  font-style: normal;
-  background: var(--brand-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.lp-eyebrow {
-  color: var(--teal);
-  letter-spacing: 0.1em;
-}
 .lp-signin {
   color: var(--ink);
   border: 1px solid var(--line-strong);
@@ -2082,45 +2101,24 @@ body:has(.lp) {
   padding: 8px 18px;
 }
 .lp-signin:hover {
-  color: #18072b;
-  background: var(--ink);
-  border-color: var(--ink);
+  color: var(--paper);
+  background: var(--teal);
+  border-color: var(--teal);
 }
 .lp .btn {
   border-radius: 999px;
 }
-.lp .btn-primary {
-  background: var(--brand-gradient);
-  color: #18072b;
-  font-weight: 700;
-}
-.lp .btn-primary:hover {
-  background: var(--brand-gradient);
-  filter: brightness(1.08);
-}
-.lp .btn-ghost {
-  color: var(--ink);
-}
-.lp .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-.lp-steps li,
-.lp-fit {
-  background: rgba(236, 232, 243, 0.04);
-  border-color: var(--line);
-  backdrop-filter: blur(6px);
-}
 .lp-avatar {
   border: 2px solid transparent;
   background:
-    linear-gradient(#18072b, #18072b) padding-box,
+    linear-gradient(var(--paper), var(--paper)) padding-box,
     var(--brand-gradient) border-box;
 }
 .lp-avatar-empty {
   background:
     radial-gradient(circle at 50% 38%, var(--line-strong) 0 17%, transparent 18%),
     radial-gradient(ellipse at 50% 100%, var(--line-strong) 0 38%, transparent 39%),
-    #241239;
+    var(--paper-raised);
 }
 .lp-linkedin:hover,
 .lp-linkedin:focus-visible {
@@ -2128,12 +2126,9 @@ body:has(.lp) {
 }
 .lp-close {
   background:
-    linear-gradient(#241239, #241239) padding-box,
+    linear-gradient(var(--teal-tint), var(--teal-tint)) padding-box,
     var(--brand-gradient) border-box;
   border: 1px solid transparent;
-}
-.lp-close p {
-  color: var(--ink-soft);
 }
 .lp a:not(.btn):not(.lp-signin):not(.lp-linkedin) {
   color: var(--teal);

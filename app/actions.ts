@@ -31,7 +31,7 @@ import {
   timeSetMessage,
   timesProposedMessage,
 } from "@/lib/notify/messages";
-import { canChangeTime } from "@/lib/meeting";
+import { canChangeTime, founderCanLeaveFeedback } from "@/lib/meeting";
 import { canEditMeetingLink, parseMeetingUrl, visibleMeetingUrl } from "@/lib/meetingUrl";
 import { fmtMeetingTime } from "@/lib/format";
 import { checkSlots, otherSide, type Side } from "@/lib/slots";
@@ -783,6 +783,50 @@ export async function submitFeedback(
   });
 
   revalidatePath("/advisor");
+  return { ok: true, message: "Thanks — feedback recorded." };
+}
+
+// The founder rates the advisor after a meeting they say happened. Only admins
+// see it, as with the advisor's feedback. One answer per meeting.
+export async function submitFounderFeedback(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  const blocked = await previewBlock();
+  if (blocked) return blocked;
+
+  const requestId = String(formData.get("requestId") ?? "");
+  const rating = Number(formData.get("rating"));
+  const feedback = String(formData.get("feedback") ?? "").trim();
+
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return { ok: false, error: "Give the advisor a rating from 1 to 5." };
+  }
+  if (!feedback) {
+    return { ok: false, error: "Add a short note about how it went." };
+  }
+
+  const { current } = await getActingFounder();
+  const request = await prisma.meetingRequest.findUnique({
+    where: { id: requestId },
+  });
+  if (!request || request.founderId !== current.id) {
+    return { ok: false, error: "Meeting not found." };
+  }
+  if (!founderCanLeaveFeedback(request)) {
+    return { ok: false, error: "Feedback isn't open for this meeting." };
+  }
+
+  // Only set it if not given yet (guards a double submit).
+  const updated = await prisma.meetingRequest.updateMany({
+    where: { id: requestId, founderFeedback: null },
+    data: { founderRating: rating, founderFeedback: feedback },
+  });
+  if (updated.count === 0) {
+    return { ok: false, error: "You've already left feedback for this meeting." };
+  }
+
+  revalidatePath("/founder/meetings");
   return { ok: true, message: "Thanks — feedback recorded." };
 }
 

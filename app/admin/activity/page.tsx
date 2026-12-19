@@ -35,14 +35,21 @@ export default async function ActivityPage({ searchParams }: { searchParams: SP 
     const mine = monthRequests.filter((r) => r.advisorId === a.id);
     const total = avail.find((v) => v.advisorId === a.id)?.totalHours ?? 0;
     const committed = mine.filter((r) => r.status === "ACCEPTED").reduce((s, r) => s + r.estimatedHours, 0);
-    const rated = mine.filter((r) => r.advisorRating != null);
+    const avgOf = (ratings: (number | null)[]) => {
+      const given = ratings.filter((n): n is number => n != null);
+      return given.length ? given.reduce((s, n) => s + n, 0) / given.length : null;
+    };
+    const fromFounders = mine.filter((r) => r.founderRating != null).length;
     return {
       ...a,
       total,
       committed,
       pending: mine.filter((r) => r.status === "PENDING").length,
       completed: mine.filter((r) => getMeetingStage(r) === "COMPLETED_MET").length,
-      avg: rated.length ? rated.reduce((s, r) => s + (r.advisorRating ?? 0), 0) / rated.length : null,
+      // What the advisor gave founders, and what founders gave the advisor.
+      avgGiven: avgOf(mine.map((r) => r.advisorRating)),
+      avgReceived: avgOf(mine.map((r) => r.founderRating)),
+      fromFounders,
     };
   }).filter((a) => a.total || a.pending || a.committed);
 
@@ -90,7 +97,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: SP 
           <div className="adm-sec-head"><h2>Hours by advisor</h2><span className="adm-count">{formatMonth(month)}</span></div>
           <table className="ledger">
             <thead>
-              <tr><th>Advisor</th><th className="num">Offered</th><th className="num">Committed</th><th className="num">Remaining</th><th className="num">Pending</th><th className="num">Completed</th><th className="num">Avg rating</th><th>Load</th></tr>
+              <tr><th>Advisor</th><th className="num">Offered</th><th className="num">Committed</th><th className="num">Remaining</th><th className="num">Pending</th><th className="num">Completed</th><th className="num">Avg given</th><th className="num">Rated by founders</th><th>Load</th></tr>
             </thead>
             <tbody>
               {summary.map((a) => (
@@ -101,7 +108,11 @@ export default async function ActivityPage({ searchParams }: { searchParams: SP 
                   <td className="num">{Math.max(a.total - a.committed, 0)}h</td>
                   <td className="num">{a.pending}</td>
                   <td className="num">{a.completed}</td>
-                  <td className="num">{a.avg == null ? "—" : a.avg.toFixed(1)}</td>
+                  <td className="num">{a.avgGiven == null ? "—" : a.avgGiven.toFixed(1)}</td>
+                  <td className="num">
+                    {a.avgReceived == null ? "—" : a.avgReceived.toFixed(1)}
+                    {a.fromFounders > 0 && <span className="adm-sub-line">{a.fromFounders} rating{a.fromFounders === 1 ? "" : "s"}</span>}
+                  </td>
                   <td><span className="adm-meter"><i style={{ width: `${a.total ? Math.min(100, (a.committed / a.total) * 100) : 0}%` }} /></span></td>
                 </tr>
               ))}
@@ -136,7 +147,16 @@ export default async function ActivityPage({ searchParams }: { searchParams: SP 
                 </td>
                 <td>
                   {stage ? STAGE_LABELS[stage] : "—"}
-                  {r.advisorRating != null && <span className="adm-sub-line">{r.advisorRating}/5</span>}
+                  {r.advisorRating != null && (
+                    <span className="adm-sub-line">
+                      Advisor rated {r.advisorRating}/5{r.advisorFeedback && `: “${r.advisorFeedback}”`}
+                    </span>
+                  )}
+                  {r.founderRating != null && (
+                    <span className="adm-sub-line">
+                      Founder rated {r.founderRating}/5{r.founderFeedback && `: “${r.founderFeedback}”`}
+                    </span>
+                  )}
                   {r.adminMet != null && <span className="adm-sub-line">Admin ruling</span>}
                 </td>
                 <td className="mono">{fmtDateTime(r.createdAt)}</td>

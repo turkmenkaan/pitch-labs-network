@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { canCancelMeeting, getFounderStage, getMeetingStage } from "./meeting";
+import {
+  canCancelMeeting,
+  founderCanLeaveFeedback,
+  getFounderStage,
+  getMeetingStage,
+  needsFounderFeedback,
+} from "./meeting";
 
 const now = new Date("2026-11-12T12:00:00Z");
 const hour = 60 * 60 * 1000;
@@ -58,5 +64,34 @@ describe("stages while a time is being agreed", () => {
     const scheduledAt = new Date(now.getTime() + hour);
     expect(getMeetingStage({ ...base, scheduledAt, proposedBy: "founder" }, now)).toBe("UPCOMING");
     expect(getFounderStage({ ...base, scheduledAt, proposedBy: "advisor" }, now)).toBe("UPCOMING");
+  });
+});
+
+describe("founder feedback", () => {
+  const m = (o: Partial<{ status: string; founderMet: boolean | null; adminMet: boolean | null }>) => ({
+    status: "ACCEPTED",
+    founderMet: null,
+    adminMet: null,
+    ...o,
+  });
+
+  it("opens once the founder says it happened, or an admin rules it did", () => {
+    expect(founderCanLeaveFeedback(m({}))).toBe(false);
+    expect(founderCanLeaveFeedback(m({ founderMet: true }))).toBe(true);
+    expect(founderCanLeaveFeedback(m({ founderMet: false }))).toBe(false);
+    expect(founderCanLeaveFeedback(m({ founderMet: false, adminMet: true }))).toBe(true);
+    expect(founderCanLeaveFeedback(m({ founderMet: true, adminMet: false }))).toBe(false);
+  });
+
+  it("stays shut for meetings that weren't accepted", () => {
+    for (const status of ["PENDING", "REJECTED", "WITHDRAWN", "CANCELLED"]) {
+      expect(founderCanLeaveFeedback(m({ status, founderMet: true }))).toBe(false);
+    }
+  });
+
+  it("is only asked for once", () => {
+    expect(needsFounderFeedback({ open: true, text: null })).toBe(true);
+    expect(needsFounderFeedback({ open: true, text: "Great" })).toBe(false);
+    expect(needsFounderFeedback({ open: false, text: null })).toBe(false);
   });
 });
