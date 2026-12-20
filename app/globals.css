@@ -1316,6 +1316,10 @@ button.star:hover {
 .ledger tr.is-off {
   opacity: 0.55;
 }
+/* A count under a number column ("3 ratings") stays on one line. */
+.ledger td.num .adm-sub-line {
+  white-space: nowrap;
+}
 .adm-sub-line {
   display: block;
   font-size: 0.78rem;

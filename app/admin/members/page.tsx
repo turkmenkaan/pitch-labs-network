@@ -99,6 +99,30 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
   note(advisors, "advisor");
   note(founders, "founder");
 
+  // All-time rating each member received: founders rate advisors, advisors
+  // rate founders. Shown with a count and a link to the meetings in Activity.
+  const ids = rows.map((r) => r.id);
+  const ratingBy = new Map<string, { avg: number; count: number }>();
+  if (type === "advisor") {
+    const groups = await prisma.meetingRequest.groupBy({
+      by: ["advisorId"],
+      where: { advisorId: { in: ids }, founderRating: { not: null } },
+      _avg: { founderRating: true },
+      _count: { founderRating: true },
+    });
+    for (const g of groups)
+      ratingBy.set(g.advisorId, { avg: g._avg.founderRating ?? 0, count: g._count.founderRating });
+  } else {
+    const groups = await prisma.meetingRequest.groupBy({
+      by: ["founderId"],
+      where: { founderId: { in: ids }, advisorRating: { not: null } },
+      _avg: { advisorRating: true },
+      _count: { advisorRating: true },
+    });
+    for (const g of groups)
+      ratingBy.set(g.founderId, { avg: g._avg.advisorRating ?? 0, count: g._count.advisorRating });
+  }
+
   const href = (patch: Record<string, string>) => {
     const p = new URLSearchParams({ type, ...(q && { q }), show, ...patch });
     return `/admin/members?${p}`;
@@ -141,13 +165,16 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
             <th>{type === "advisor" ? "Title" : "Company"}</th>
             <th>Status</th>
             <th className="num">Requests</th>
+            <th className="num" title={type === "advisor" ? "Average rating from founders, all time" : "Average rating from advisors, all time"}>
+              Rating
+            </th>
             <th>Added</th>
             <th aria-label="Actions" />
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 && (
-            <tr><td colSpan={6} className="adm-empty-cell">No {type}s match.</td></tr>
+            <tr><td colSpan={7} className="adm-empty-cell">No {type}s match.</td></tr>
           )}
           {rows.map((m) => (
             <tr key={m.id} className={m.deactivatedAt ? "is-off" : ""}>
@@ -169,6 +196,21 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
                 )}
               </td>
               <td className="num">{m.meetings}</td>
+              <td className="num" data-testid="member-rating">
+                {ratingBy.has(m.id) ? (
+                  <>
+                    {ratingBy.get(m.id)!.avg.toFixed(1)}
+                    <Link
+                      className="adm-sub-line"
+                      href={`/admin/activity?month=all&${type}=${m.id}`}
+                    >
+                      {ratingBy.get(m.id)!.count} rating{ratingBy.get(m.id)!.count === 1 ? "" : "s"}
+                    </Link>
+                  </>
+                ) : (
+                  "—"
+                )}
+              </td>
               <td className="mono">{fmtDate(m.createdAt)}</td>
               <td className="row-actions">
                 <ViewAsButton type={type} id={m.id}>{m.name}</ViewAsButton>

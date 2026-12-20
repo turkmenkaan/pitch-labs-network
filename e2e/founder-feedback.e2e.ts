@@ -243,3 +243,54 @@ test("previewing a founder can't leave feedback: the server refuses", async ({
   await expect(c).toContainText("You're previewing as an admin, so changes are disabled.");
   expect((await row(request.id)).founderRating).toBeNull();
 });
+
+test("Members shows each person's all-time rating, linked to their meetings", async ({
+  admin,
+  advisor,
+  otherAdvisor,
+  founder,
+}) => {
+  // Founders rated the advisor 4 and 5; the advisor rated the founder 3.
+  for (const [founderRating, advisorRating] of [
+    [4, 3],
+    [5, null],
+  ] as const) {
+    const { request } = await pastMeeting(advisor.row.id, founder.row.id, {
+      advisorMet: true,
+      founderMet: true,
+    });
+    await db().meetingRequest.update({
+      where: { id: request.id },
+      data: {
+        founderRating,
+        founderFeedback: "Helpful",
+        advisorRating,
+        advisorFeedback: advisorRating && "Prepared",
+      },
+    });
+  }
+
+  const rated = (
+    await memberRow(admin.page, "advisor", advisor.email)
+  ).getByTestId("member-rating");
+  await expect(rated).toContainText("4.5");
+  await expect(rated).toContainText("2 ratings");
+  await expect(
+    (await memberRow(admin.page, "advisor", otherAdvisor.email)).getByTestId(
+      "member-rating",
+    ),
+  ).toHaveText("—");
+
+  const founderRated = (
+    await memberRow(admin.page, "founder", founder.email)
+  ).getByTestId("member-rating");
+  await expect(founderRated).toContainText("3.0");
+  await expect(founderRated).toContainText("1 rating");
+
+  // The count links to that person's meetings in Activity, across all months.
+  await founderRated.getByRole("link", { name: "1 rating" }).click();
+  await expect(admin.page).toHaveURL(
+    new RegExp(`/admin/activity\\?month=all&founder=${founder.row.id}$`),
+  );
+  await expect(admin.page.getByText("Advisor rated 3/5")).toBeVisible();
+});
