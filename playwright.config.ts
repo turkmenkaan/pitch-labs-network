@@ -5,6 +5,17 @@ import { loadDotEnv } from "./lib/env-guard";
 // .env holds the non-production Supabase settings; .env.e2e adds the service
 // role key and optional overrides. Neither is committed.
 loadDotEnv(".env");
+// .env's NeetoCal settings point local dev at the real workspace. Tests must
+// never use them, so drop them and take NeetoCal values only from .env.e2e or
+// the test defaults below.
+for (const key of [
+  "NEETOCAL_WORKSPACE",
+  "NEETOCAL_WEBHOOK_SECRET",
+  "NEETOCAL_API_KEY",
+  "NEETOCAL_TEMPLATE_ID",
+]) {
+  delete process.env[key];
+}
 loadDotEnv(".env.e2e");
 
 // Shared by every worker (they inherit it), so test users from different runs

@@ -111,10 +111,17 @@ test("an advisor who already has a page can't be set up again: the server refuse
 
   // Someone links a page while this admin has the panel open.
   await db().advisor.update({ where: { id: advisor.row.id }, data: { neetoCalSlug: "already-there" } });
-  const before = neeto.calls.length;
+  // Count only this advisor's calls: other workers' tests share the stand-in.
+  const mine = () =>
+    neeto.calls.filter(
+      (c) =>
+        JSON.stringify(c.body ?? "").includes(advisor.email) ||
+        c.path.includes(encodeURIComponent(advisor.email))
+    ).length;
+  const before = mine();
   await form.getByRole("button", { name: "Set up NeetoCal" }).click();
   await expect(form.getByRole("status")).toContainText("already has a NeetoCal booking page");
-  expect(neeto.calls.length).toBe(before);
+  expect(mine()).toBe(before);
   expect(await slugOf(advisor.row.id)).toBe("already-there");
 
   // And with a page linked, the button isn't offered.

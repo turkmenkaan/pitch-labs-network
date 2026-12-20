@@ -4,6 +4,7 @@ import { fmtDate } from "@/lib/format";
 import { bookingPageLink, neetoWorkspace } from "@/lib/neetocal";
 import { neetoSetupReady } from "@/lib/neetocal-setup";
 import { isAdvisorProfileComplete, isFounderProfileComplete } from "@/lib/profile";
+import { EditPopover } from "../_components/EditPopover";
 import { ViewAsButton } from "../_components/ViewAsButton";
 import {
   ActiveToggle,
@@ -171,24 +172,21 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
               <td className="mono">{fmtDate(m.createdAt)}</td>
               <td className="row-actions">
                 <ViewAsButton type={type} id={m.id}>{m.name}</ViewAsButton>
-                <details className="adm-edit">
-                  <summary className="btn btn-ghost btn-sm">Edit</summary>
-                  <div className="adm-edit-panel">
-                    <EditMemberForm
-                      type={type}
-                      id={m.id}
-                      name={m.name}
-                      email={m.email}
-                      monthlyHoursLimit={m.monthlyHoursLimit}
-                      advisorCallLimit={m.advisorCallLimit}
-                      neetoCalPage={m.neetoCalPage}
-                      alsoRoles={alsoBy.get(m.email)}
-                    />
-                    {canSetUp && (
-                      <SetUpNeetoCalForm id={m.id} name={m.name} hasPage={m.neetoCalPage !== null} />
-                    )}
-                  </div>
-                </details>
+                <EditPopover>
+                  <EditMemberForm
+                    type={type}
+                    id={m.id}
+                    name={m.name}
+                    email={m.email}
+                    monthlyHoursLimit={m.monthlyHoursLimit}
+                    advisorCallLimit={m.advisorCallLimit}
+                    neetoCalPage={m.neetoCalPage}
+                    alsoRoles={alsoBy.get(m.email)}
+                  />
+                  {canSetUp && (
+                    <SetUpNeetoCalForm id={m.id} name={m.name} hasPage={m.neetoCalPage !== null} />
+                  )}
+                </EditPopover>
                 <ActiveToggle type={type} id={m.id} active={!m.deactivatedAt} />
               </td>
             </tr>

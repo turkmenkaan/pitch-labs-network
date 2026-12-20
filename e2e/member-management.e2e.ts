@@ -95,6 +95,37 @@ test.describe("adding members", () => {
 });
 
 test.describe("editing members", () => {
+  test("the Edit pop-up closes on Escape or a click outside, keeping what was typed", async ({
+    admin,
+    founder,
+  }) => {
+    const row = await memberRow(admin.page, "founder", founder.email);
+    const details = row.locator("details.adm-edit");
+    const form = await openEdit(row);
+    await expect(form).toBeVisible();
+
+    // Clicks inside the pop-up leave it open.
+    await form.getByLabel("Name").click();
+    await form.getByLabel("Name").fill("E2E Half-typed Name");
+    await expect(form).toBeVisible();
+
+    await admin.page.keyboard.press("Escape");
+    await expect(form).toBeHidden();
+    await expect(details.locator("summary")).toBeFocused();
+
+    await details.locator("summary").click();
+    await expect(form).toBeVisible();
+    await expect(form.getByLabel("Name")).toHaveValue("E2E Half-typed Name");
+
+    await admin.page.getByRole("heading", { name: "Members" }).click();
+    await expect(form).toBeHidden();
+
+    // Nothing was saved by closing it.
+    expect((await db().founder.findUniqueOrThrow({ where: { id: founder.row.id } })).name).toBe(
+      founder.row.name
+    );
+  });
+
   test("a rename shows up in the list and the audit log", async ({ admin, founder }) => {
     const row = await memberRow(admin.page, "founder", founder.email);
     const form = await openEdit(row);

@@ -157,6 +157,30 @@ test("an advisor who is also an admin reaches both workspaces", async ({ advisor
   }
 });
 
+// Regression: the shared-email note stretched the Edit panel to one long
+// line, pushing it off the left edge of a desktop screen.
+test("the Edit panel of a member with several roles stays on screen", async ({
+  admin,
+  advisor,
+}) => {
+  try {
+    await alsoFounder(advisor);
+    await alsoAdmin(advisor);
+    for (const width of [1280, 1024]) {
+      await admin.page.setViewportSize({ width, height: 900 });
+      const row = await memberRow(admin.page, "advisor", advisor.email);
+      const form = await openEdit(row);
+      await expect(form.getByTestId("shared-email-note")).toBeVisible();
+      const box = await row.locator(".adm-edit-panel").boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+    }
+  } finally {
+    await dropRoles(advisor.email);
+  }
+});
+
 test("changing the email on one role moves every role with it", async ({
   admin,
   advisor,
