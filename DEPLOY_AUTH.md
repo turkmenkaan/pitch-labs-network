@@ -15,9 +15,9 @@ How to ship the Slack-login version of Pitch Labs Network when you're ready.
 
 - **Supabase** project `ebrfgxeohgfpfenihkkf`:
   - Slack (OIDC) provider enabled with the Slack app's Client ID + Secret.
-  - Auth → URL Configuration: Site URL `https://pitch-labs-network.vercel.app`;
+  - Auth → URL Configuration: Site URL `https://network.pitchlabs.net`;
     redirect allow-list includes `http://localhost:3000/auth/callback` and
-    `https://pitch-labs-network.vercel.app/auth/callback`.
+    `https://network.pitchlabs.net/auth/callback`.
 - **Slack app** (api.slack.com/apps): "Sign in with Slack" (OpenID Connect),
   scopes `openid email profile`, redirect URL
   `https://ebrfgxeohgfpfenihkkf.supabase.co/auth/v1/callback`.
@@ -74,7 +74,7 @@ Advisor takes precedence if an email exists in both tables.
 
 ## Verify production
 
-1. Visit `https://pitch-labs-network.vercel.app` → should redirect to `/login`.
+1. Visit `https://network.pitchlabs.net` → should redirect to `/login`.
 2. **Sign in with Slack** → lands on the advisor/founder workspace.
 3. A Slack email in neither table → `/no-access`.
 
