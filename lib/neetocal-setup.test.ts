@@ -66,7 +66,7 @@ describe("setUpBookingPage", () => {
     const calls = fakeNeeto({ members: ["jane@example.com"], connected: true });
     expect(await setUpBookingPage(jane)).toEqual({
       kind: "linked",
-      slug: "meeting-with-jane-doe",
+      slug: "pitch-labs-jane-doe",
       invited: false,
       reused: false,
     });
@@ -74,7 +74,7 @@ describe("setUpBookingPage", () => {
     expect(calls.find((c) => c.method === "POST" && c.path === "/meetings")?.body).toEqual({
       template_id: "tpl-1",
       name: "Meeting with Jane Doe",
-      slug: "meeting-with-jane-doe",
+      slug: "pitch-labs-jane-doe",
       hosts: ["jane@example.com"],
       duration: 60,
     });
@@ -84,20 +84,39 @@ describe("setUpBookingPage", () => {
     fakeNeeto({
       members: ["jane@example.com"],
       connected: true,
-      taken: ["meeting-with-jane-doe", "meeting-with-jane-doe-2"],
+      taken: ["pitch-labs-jane-doe", "pitch-labs-jane-doe-2"],
     });
-    expect(await setUpBookingPage(jane)).toMatchObject({ kind: "linked", slug: "meeting-with-jane-doe-3" });
+    expect(await setUpBookingPage(jane)).toMatchObject({ kind: "linked", slug: "pitch-labs-jane-doe-3" });
   });
 
   it("reuses a page made for them before instead of making another", async () => {
-    const calls = fakeNeeto({ members: ["jane@example.com"], connected: true, hosted: ["meeting-with-jane-doe-2"] });
+    const calls = fakeNeeto({ members: ["jane@example.com"], connected: true, hosted: ["pitch-labs-jane-doe-2"] });
     expect(await setUpBookingPage(jane)).toEqual({
       kind: "linked",
-      slug: "meeting-with-jane-doe-2",
+      slug: "pitch-labs-jane-doe-2",
       invited: false,
       reused: true,
     });
     expect(calls.some((c) => c.method === "POST" && c.path === "/meetings")).toBe(false);
+  });
+
+  // Regression: NeetoCal makes every new member a default "meeting-with-<name>"
+  // page (Jitsi, 30 minutes). Setup linked that instead of using the template.
+  it("ignores NeetoCal's own default page and creates one from the template", async () => {
+    const calls = fakeNeeto({
+      members: ["jane@example.com"],
+      connected: true,
+      hosted: ["meeting-with-jane-doe"],
+    });
+    expect(await setUpBookingPage(jane)).toEqual({
+      kind: "linked",
+      slug: "pitch-labs-jane-doe",
+      invited: false,
+      reused: false,
+    });
+    expect(calls.find((c) => c.method === "POST" && c.path === "/meetings")?.body).toMatchObject({
+      template_id: "tpl-1",
+    });
   });
 
   it("refuses without a template, and reports NeetoCal being unreachable", async () => {

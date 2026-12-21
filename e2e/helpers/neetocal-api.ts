@@ -8,6 +8,9 @@ export type FakeCall = { method: string; path: string; body: Record<string, unkn
 export type FakeNeeto = {
   calls: FakeCall[];
   connect(email: string): void;
+  /** A page that already exists for this host, like the default page
+   *  NeetoCal makes for every new member. */
+  addPage(slug: string, email: string): void;
   failFor(email: string): void;
   close(): Promise<void>;
 };
@@ -71,6 +74,7 @@ export async function startFakeNeeto(): Promise<FakeNeeto> {
   return {
     calls,
     connect: (email) => connected.add(email),
+    addPage: (slug, email) => pages.set(slug, email),
     failFor: (email) => failing.add(email),
     close: () => new Promise((resolve) => server.close(() => resolve())),
   };

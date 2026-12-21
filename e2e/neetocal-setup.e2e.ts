@@ -60,12 +60,16 @@ test("an admin invites an advisor, then creates their booking page once their ca
   expect(callsFor(advisor.email, "POST", "/team-members")).toHaveLength(1);
   expect(await slugOf(advisor.row.id)).toBeNull();
 
-  // Once they have, the page is made from the template and linked.
+  // Once they have, the page is made from the template and linked. Joining
+  // gave them NeetoCal's default page (Jitsi, 30 minutes); that one is ignored.
   neeto.connect(advisor.email);
+  const neetoDefault = `meeting-with-${slug.replace(/^pitch-labs-/, "")}`;
+  neeto.addPage(neetoDefault, advisor.email);
   await form.getByRole("button", { name: "Set up NeetoCal" }).click();
   const link = `https://${workspace()}.neetocal.com/${slug}`;
   await expect(form.getByRole("status")).toContainText(`Created and linked ${advisor.row.name}'s booking page: ${link}`);
   expect(await slugOf(advisor.row.id)).toBe(slug);
+  expect(slug).toMatch(/^pitch-labs-/);
   expect(callsFor(advisor.email, "POST", "/meetings").at(-1)?.body).toEqual({
     template_id: process.env.NEETOCAL_TEMPLATE_ID,
     name: `Meeting with ${advisor.row.name}`,

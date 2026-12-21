@@ -74,6 +74,8 @@ export async function setUpBookingPage(advisor: {
   }
 
   // 2. A page we made for them before (say the link wasn't saved) is reused.
+  //    Only our own link pattern counts: NeetoCal's default page for a new
+  //    member is not made from the template, so it is never linked.
   const base = bookingPageSlug(advisor.name);
   const ours = new RegExp(`^${base}(-\\d+)?$`);
   const hosted = await neetoFetch(
@@ -83,7 +85,7 @@ export async function setUpBookingPage(advisor: {
   );
   if (!ok(hosted)) return failed("list the advisor's booking pages", hosted);
   const existing = rows(hosted, "meetings").find(
-    (m) => typeof m.slug === "string" && ours.test(m.slug)
+    (m) => typeof m.slug === "string" && ours.test(m.slug) && m.is_template !== true
   );
   if (existing) {
     return { kind: "linked", slug: String(existing.slug), invited, reused: true };

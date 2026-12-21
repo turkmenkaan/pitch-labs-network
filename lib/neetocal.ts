@@ -54,7 +54,9 @@ export function parseBookingPage(
   return { slug: parts[0].toLowerCase() };
 }
 
-// The link we give a new advisor's page: "meeting-with-jane-doe".
+// The link we give a new advisor's page: "pitch-labs-jane-doe". It must not
+// look like NeetoCal's own default page for a new member ("meeting-with-jane-doe",
+// on Jitsi for 30 minutes), or setup would take that page for one of ours.
 export function bookingPageSlug(name: string): string {
   const words = name
     .normalize("NFKD")
@@ -64,7 +66,7 @@ export function bookingPageSlug(name: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 60)
     .replace(/-+$/, "");
-  return words ? `meeting-with-${words}` : "meeting-with-advisor";
+  return `pitch-labs-${words || "member"}`;
 }
 
 export const bookingPageLink = (workspace: string, slug: string) =>

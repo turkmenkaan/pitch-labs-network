@@ -164,10 +164,10 @@ describe("bookingPageUrl", () => {
 
 describe("bookingPageSlug", () => {
   it("makes a NeetoCal link from the advisor's name", () => {
-    expect(bookingPageSlug("Jane Doe")).toBe("meeting-with-jane-doe");
-    expect(bookingPageSlug("  José  Núñez-Ortiz ")).toBe("meeting-with-jose-nunez-ortiz");
-    expect(bookingPageSlug("Dr. A.B. O'Neil")).toBe("meeting-with-dr-a-b-o-neil");
-    expect(bookingPageSlug("李")).toBe("meeting-with-advisor");
-    expect(bookingPageSlug("x".repeat(80))).toBe(`meeting-with-${"x".repeat(60)}`);
+    expect(bookingPageSlug("Jane Doe")).toBe("pitch-labs-jane-doe");
+    expect(bookingPageSlug("  José  Núñez-Ortiz ")).toBe("pitch-labs-jose-nunez-ortiz");
+    expect(bookingPageSlug("Dr. A.B. O'Neil")).toBe("pitch-labs-dr-a-b-o-neil");
+    expect(bookingPageSlug("李")).toBe("pitch-labs-member");
+    expect(bookingPageSlug("x".repeat(80))).toBe(`pitch-labs-${"x".repeat(60)}`);
   });
 });

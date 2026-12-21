@@ -239,8 +239,11 @@ Then, per advisor, under **Admin > Members > Edit**, click **Set up NeetoCal**
 2. They accept and connect their Google Calendar. NeetoCal won't create a
    Google Meet page before that.
 3. The next click creates their page from the template
-   (`meeting-with-<their-name>`) and links it. Clicking early just says
+   (`pitch-labs-<their-name>`) and links it. Clicking early just says
    they haven't connected yet.
+
+NeetoCal also gives every new member a default page (`meeting-with-<name>`,
+on Jitsi for 30 minutes). Setup ignores it; the advisor can delete it.
 
 A page made by hand works too: give it the same settings and paste its link
 into **NeetoCal booking page**.
